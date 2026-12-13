@@ -33,6 +33,6 @@ build/
 .vscode/
 
 application.properties
-./data/sqlite.db
+/data/
 
 /structure_exports/**

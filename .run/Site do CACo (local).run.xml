@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Site do CACo (local)" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <module name="sitedocaco" />
+    <option name="ACTIVE_PROFILES" value="local" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="com.caco.sitedocaco.SitedocacoApplication" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/sitedocaco" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
