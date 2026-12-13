@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.features.users.entity;
 
+import org.jspecify.annotations.Nullable;
 import com.caco.sitedocaco.shared.entity.Role;
 import jakarta.persistence.*;
 import jakarta.persistence.Id;
@@ -34,7 +35,7 @@ public class User {
     @Column(nullable = false, length = 50)
     private String username;
 
-    private String avatarUrl;
+    private @Nullable String avatarUrl;
 
     @Enumerated(EnumType.STRING)
     private Role role = Role.STUDENT;

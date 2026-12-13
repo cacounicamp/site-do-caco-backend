@@ -32,6 +32,7 @@ public class ExamAdminController {
     // ==================== DISCIPLINAS ====================
 
     @PostMapping("/subjects")
+    @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<Subject> createSubject(@RequestBody @Valid CreateSubjectDTO dto) {
         Subject createdSubject = subjectService.createSubject(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdSubject);
@@ -50,6 +51,7 @@ public class ExamAdminController {
     }
 
     @DeleteMapping("/subjects/{subjectCode}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public ResponseEntity<Void> deleteSubject(@PathVariable String subjectCode) {
         subjectService.deleteSubject(subjectCode);
         return ResponseEntity.noContent().build();
@@ -58,6 +60,7 @@ public class ExamAdminController {
     // ==================== PROVAS ====================
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<Exam> createExam(@RequestBody @Valid CreateExamDTO dto) {
         Exam createdExam = examService.createExam(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdExam);
@@ -91,6 +94,7 @@ public class ExamAdminController {
     }
 
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public ResponseEntity<Void> deleteExam(@PathVariable UUID id) {
         examService.deleteExam(id);
         return ResponseEntity.noContent().build();

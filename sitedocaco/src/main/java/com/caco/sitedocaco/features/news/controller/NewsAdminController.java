@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.features.news.controller;
 
+import org.springframework.http.HttpStatus;
 import com.caco.sitedocaco.features.news.dto.request.CreateNewsDTO;
 import com.caco.sitedocaco.features.news.dto.request.UpdateNewsDTO;
 import com.caco.sitedocaco.features.news.dto.response.NewsDetailDTO;
@@ -45,6 +46,7 @@ public class NewsAdminController {
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<NewsDetailDTO> createNews(
             @ModelAttribute @Valid CreateNewsDTO dto) throws IOException {
         UUID userId = userService.getCurrentUser().getId();
@@ -60,6 +62,7 @@ public class NewsAdminController {
     }
 
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public ResponseEntity<Void> deleteNews(@PathVariable UUID id) {
         newsService.deleteNews(id, null, true);
         return ResponseEntity.noContent().build();

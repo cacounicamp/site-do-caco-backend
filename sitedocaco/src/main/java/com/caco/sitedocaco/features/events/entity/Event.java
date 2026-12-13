@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.features.events.entity;
 
+import org.jspecify.annotations.Nullable;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -19,8 +20,7 @@ public class Event {
         - `String description` (Markdown)
         - `LocalDateTime startDate`
         - `LocalDateTime endDate`
-        - `String location`
-        - `String locationUrl` (URL para o mapa da localização)
+        - `Location location` (ManyToOne Nullable)
         - `String coverImage`
         - `EventType type` (Enum: `CACO`, `IC`, `FERIADO`)
         - `EventImportance importance` (Enum: `MAJOR`, `MINOR`)
@@ -59,10 +59,12 @@ public class Event {
 
     private java.time.LocalDateTime startDate;
     private java.time.LocalDateTime endDate;
-    private String location;
-    @Column(length = 1000)
-    private String locationUrl; // URL para o mapa da localização
-    private String coverImage;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "location_id")
+    private @Nullable Location location;
+
+    private @Nullable String coverImage;
 
     @Enumerated(EnumType.STRING)
     private EventType type;

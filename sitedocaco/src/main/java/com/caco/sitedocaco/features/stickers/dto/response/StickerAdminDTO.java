@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.features.stickers.dto.response;
 
+import org.jspecify.annotations.Nullable;
 import com.caco.sitedocaco.features.events.dto.response.EventSummaryDTO;
 import com.caco.sitedocaco.features.stickers.entity.Sticker;
 
@@ -9,9 +10,9 @@ import java.util.UUID;
 public record StickerAdminDTO(
         UUID id,
         String name,
-        String description,
+        @Nullable String description,
         String imageUrl,
-        EventSummaryDTO originEvent,
+        @Nullable EventSummaryDTO originEvent,
         LocalDateTime createdAt
 ) {
     public static StickerAdminDTO fromEntity(Sticker sticker) {

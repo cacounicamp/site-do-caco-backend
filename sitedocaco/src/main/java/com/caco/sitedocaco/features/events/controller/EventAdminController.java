@@ -30,6 +30,7 @@ public class EventAdminController {
     private final EventService eventService;
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<EventResponseDTO> createEvent(
             @Valid @ModelAttribute CreateEventDTO dto) throws IOException {
         Event event = eventService.createEvent(dto);
@@ -55,6 +56,7 @@ public class EventAdminController {
     // ========== GALLERY MANAGEMENT ==========
 
     @PostMapping(value = "/{eventId}/gallery", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<EventGalleryItemDTO> addGalleryItem(
             @PathVariable UUID eventId,
             @Valid @ModelAttribute CreateGalleryItemDTO dto) throws IOException {

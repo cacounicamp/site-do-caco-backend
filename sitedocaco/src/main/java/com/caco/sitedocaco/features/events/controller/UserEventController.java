@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.features.events.controller;
 
+import org.springdoc.core.annotations.ParameterObject;
 import com.caco.sitedocaco.features.events.dto.request.SaveEventRequestDTO;
 import com.caco.sitedocaco.features.events.dto.response.EventSummaryDTO;
 import com.caco.sitedocaco.features.events.entity.UserEvent;
@@ -44,7 +45,7 @@ public class UserEventController {
 
     @GetMapping("/saved")
     public ResponseEntity<Page<EventSummaryDTO>> getSavedEvents(
-            @PageableDefault(size = 10, sort = "savedAt", direction = Sort.Direction.DESC) Pageable pageable) {
+            @ParameterObject @PageableDefault(size = 10, sort = "savedAt", direction = Sort.Direction.DESC) Pageable pageable) {
         Page<EventSummaryDTO> events = eventService.getUserSavedEvents(userService.getCurrentUser().getId(), pageable);
         return ResponseEntity.ok(events);
     }

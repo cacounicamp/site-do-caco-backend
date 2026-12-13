@@ -27,6 +27,7 @@ cd site-do-caco-backend/sitedocaco
 ```
 
 A API fica em `http://localhost:8080/api`. Para conferir, abra `http://localhost:8080/api/public/home`.
+O documento OpenAPI de todas as rotas fica em `http://localhost:8080/api/v3/api-docs`.
 
 > Se o `java -version` do terminal não for o 21, aponte `JAVA_HOME` para o JDK certo. O IntelliJ costuma baixar os dele em `~/.jdks`:
 > ```bash
@@ -73,6 +74,9 @@ Quem guarda os arquivos é escolhido por `app.storage.provider`: `local` (padrã
 Se você criar uma funcionalidade nova, acrescente um exemplo dela em
 `shared/config/local/LocalDataSeeder.java`. Se uma mudança de entidade deixar o banco local inconsistente,
 apague a pasta `data/`.
+
+Os locais dos eventos são cadastrados em `/api/admin/locations` e o evento os referencia por `locationId`.
+Em um banco de produção anterior a essa mudança, rode `sitedocaco/scripts/migrar-locais.sql` uma vez.
 
 ### Testes
 

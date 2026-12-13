@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.features.exams.controller;
 
+import org.springdoc.core.annotations.ParameterObject;
 import com.caco.sitedocaco.features.exams.dto.response.ExamWithoutSubjectDTO;
 import com.caco.sitedocaco.features.exams.entity.Exam;
 import com.caco.sitedocaco.features.exams.entity.Subject;
@@ -29,7 +30,7 @@ public class ExamController {
     private final ProfessorService professorService;
 
     @GetMapping("/subjects")
-    public ResponseEntity<Page<Subject>> getAllSubjects(@PageableDefault(size = 20, sort = "name") Pageable pageable) {
+    public ResponseEntity<Page<Subject>> getAllSubjects(@ParameterObject @PageableDefault(size = 20, sort = "name") Pageable pageable) {
         Page<Subject> subjects = subjectService.getAllSubjects(pageable);
         return ResponseEntity.ok(subjects);
     }
@@ -45,7 +46,7 @@ public class ExamController {
             @RequestParam(required = false) Integer year,
             @RequestParam(required = false) UUID professorId,
             @RequestParam(required = false) String subjectCode,
-            @PageableDefault(size = 20, sort = "year") Pageable pageable) {
+            @ParameterObject @PageableDefault(size = 20, sort = "year") Pageable pageable) {
         Page<Exam> exams = examService.getAllExams(year, professorId, subjectCode, pageable);
         return ResponseEntity.ok(exams);
     }
@@ -53,7 +54,7 @@ public class ExamController {
     @GetMapping("/subject/{subjectCode}")
     public ResponseEntity<Page<ExamWithoutSubjectDTO>> getExamsBySubject(
             @PathVariable String subjectCode,
-            @PageableDefault(size = 20, sort = "year") Pageable pageable) {
+            @ParameterObject @PageableDefault(size = 20, sort = "year") Pageable pageable) {
         Page<ExamWithoutSubjectDTO> exams = examService.getExamsBySubject(subjectCode, pageable);
         return ResponseEntity.ok(exams);
     }
@@ -67,7 +68,7 @@ public class ExamController {
     @GetMapping("/professors")
     public ResponseEntity<Page<Professor>> getAllProfessors(
             @RequestParam(required = false) String name,
-            @PageableDefault(size = 20, sort = "name") Pageable pageable) {
+            @ParameterObject @PageableDefault(size = 20, sort = "name") Pageable pageable) {
         Page<Professor> professors = (name == null || name.isBlank())
                 ? professorService.getAllProfessors(pageable)
                 : professorService.searchProfessorsByName(name, pageable);

@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.features.forms.dto.response;
 
+import org.jspecify.annotations.Nullable;
 import com.caco.sitedocaco.features.forms.entity.Form;
 import com.caco.sitedocaco.features.forms.entity.FormStatus;
 
@@ -12,11 +13,11 @@ public record FormAdminDTO(
         UUID id,
         String slug,
         String name,
-        String description,
+        @Nullable String description,
         FormStatus status,
         boolean allowEditAfterSubmit,
         boolean allowMultipleSubmissions,
-        Integer maxSubmissionsPerUser,
+        @Nullable Integer maxSubmissionsPerUser,
         long submissionCount,
         LocalDateTime createdAt,
         LocalDateTime updatedAt,

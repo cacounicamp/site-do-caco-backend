@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.features.events.controller;
 
+import org.springdoc.core.annotations.ParameterObject;
 import com.caco.sitedocaco.features.events.dto.response.EventResponseDTO;
 import com.caco.sitedocaco.features.events.dto.response.EventSummaryDTO;
 import com.caco.sitedocaco.shared.security.ratelimit.RateLimit;
@@ -28,14 +29,14 @@ public class EventController {
 
     @GetMapping("/upcoming")
     public ResponseEntity<Page<EventSummaryDTO>> getUpcomingEvents(
-            @PageableDefault(size = 10, sort = "startDate", direction = Sort.Direction.ASC) Pageable pageable) {
+            @ParameterObject @PageableDefault(size = 10, sort = "startDate", direction = Sort.Direction.ASC) Pageable pageable) {
         Page<EventSummaryDTO> events = eventService.getUpcomingEvents(pageable);
         return ResponseEntity.ok(events);
     }
 
     @GetMapping("/past")
     public ResponseEntity<Page<EventSummaryDTO>> getPastEvents(
-            @PageableDefault(size = 10, sort = "startDate", direction = Sort.Direction.DESC) Pageable pageable) {
+            @ParameterObject @PageableDefault(size = 10, sort = "startDate", direction = Sort.Direction.DESC) Pageable pageable) {
         Page<EventSummaryDTO> events = eventService.getPastEvents(pageable);
         return ResponseEntity.ok(events);
     }
@@ -65,7 +66,7 @@ public class EventController {
             @RequestParam(required = false) Integer year,
             @RequestParam(required = false) Integer month,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
-            @PageableDefault(size = 20, sort = "startDate", direction = Sort.Direction.ASC) Pageable pageable) {
+            @ParameterObject @PageableDefault(size = 20, sort = "startDate", direction = Sort.Direction.ASC) Pageable pageable) {
 
         // Se date for fornecido, usa year e month da date
         if (date != null) {

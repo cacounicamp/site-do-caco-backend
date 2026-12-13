@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.features.home.entity;
 
+import org.jspecify.annotations.Nullable;
 import com.caco.sitedocaco.shared.entity.SeverityLevel;
 import jakarta.persistence.*;
 import lombok.Data;
@@ -28,7 +29,7 @@ public class Warning {
     private String markdownText;
 
     @Enumerated(EnumType.STRING)
-    SeverityLevel severityLevel = SeverityLevel.MEDIUM;
+    @Nullable SeverityLevel severityLevel = SeverityLevel.MEDIUM;
 
     @Column(nullable = false)
     private LocalDateTime startsAt;

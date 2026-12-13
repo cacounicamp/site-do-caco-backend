@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.features.users.dto.response;
 
+import org.jspecify.annotations.Nullable;
 import com.caco.sitedocaco.features.users.entity.User;
 import com.caco.sitedocaco.shared.entity.Role;
 
@@ -10,11 +11,11 @@ public record UserResponseDTO(
         UUID id,
         String name,
         String email,
-        String avatarUrl,
+        @Nullable String avatarUrl,
         Role role,
         boolean suspended,
         LocalDateTime createdAt,
-        String whatsappGroupLink
+        @Nullable String whatsappGroupLink
 ) {
     public static UserResponseDTO fromEntity(User user) {
         return new UserResponseDTO(

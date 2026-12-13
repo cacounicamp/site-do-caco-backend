@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.features.forms.dto.response;
 
+import org.jspecify.annotations.Nullable;
 import com.caco.sitedocaco.features.forms.entity.FormOption;
 import com.caco.sitedocaco.features.forms.entity.FormQuestion;
 import com.caco.sitedocaco.features.forms.entity.QuestionType;
@@ -11,19 +12,19 @@ import java.util.Set;
 public record QuestionDTO(
         String code,
         String prompt,
-        String helpText,
+        @Nullable String helpText,
         QuestionType type,
         boolean required,
-        String section,
-        TextFormat textFormat,
-        Integer minValue,
-        Integer maxValue,
+        @Nullable String section,
+        @Nullable TextFormat textFormat,
+        @Nullable Integer minValue,
+        @Nullable Integer maxValue,
         List<OptionDTO> options,
-        ConditionDTO showIf,
+        @Nullable ConditionDTO showIf,
         /** Só para FILE (efetivo: já resolve o padrão quando o admin não configurou nada). */
-        Set<String> allowedExtensions,
+        @Nullable Set<String> allowedExtensions,
         /** Só para FILE (efetivo). */
-        Integer maxFileSizeBytes
+        @Nullable Integer maxFileSizeBytes
 ) {
     public static QuestionDTO from(FormQuestion question, List<FormOption> activeOptions,
                                     Set<String> allowedExtensions, Integer maxFileSizeBytes) {

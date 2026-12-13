@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.features.forms.dto.response;
 
+import org.jspecify.annotations.Nullable;
 import com.caco.sitedocaco.features.forms.entity.FormAnswer;
 import com.caco.sitedocaco.features.forms.entity.FormSubmission;
 
@@ -16,9 +17,9 @@ import java.util.UUID;
  * enviada com sucesso (mesmo que já exista um arquivo anexado como rascunho).
  */
 public record MySubmissionDTO(
-        UUID id,
+        @Nullable UUID id,
         boolean submitted,
-        LocalDateTime submittedAt,
+        @Nullable LocalDateTime submittedAt,
         Map<String, AnswerDTO> answers
 ) {
     public static MySubmissionDTO empty() {
