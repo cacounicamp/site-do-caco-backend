@@ -6,6 +6,7 @@ import com.caco.sitedocaco.shared.exception.BusinessRuleException;
 import com.caco.sitedocaco.shared.exception.ResourceNotFoundException;
 import com.caco.sitedocaco.features.exams.repository.ExamRepository;
 import com.caco.sitedocaco.features.exams.repository.SubjectRepository;
+import com.caco.sitedocaco.shared.util.SearchText;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -13,9 +14,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.text.Normalizer;
 import java.util.List;
-import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
@@ -47,26 +46,16 @@ public class SubjectService {
         return subjectRepository.findAll(pageable);
     }
 
-    /**
-     * Busca por trecho do código ou do nome, sem diferenciar acentos nem maiúsculas. O filtro é feito aqui,
-     * e não no banco, porque MySQL e SQLite tratam acentos de formas diferentes; são poucas disciplinas.
-     */
+    /** Busca por trecho do código ou do nome, sem diferenciar acentos nem maiúsculas. */
     @Transactional(readOnly = true)
     public List<Subject> searchSubjects(String query) {
-        String term = normalize(query);
+        String term = SearchText.normalize(query);
         if (term.isEmpty()) return List.of();
 
         return subjectRepository.findAll(Sort.by("subjectCode")).stream()
-                .filter(subject -> normalize(subject.getSubjectCode()).contains(term)
-                        || normalize(subject.getName()).contains(term))
+                .filter(subject -> SearchText.normalize(subject.getSubjectCode()).contains(term)
+                        || SearchText.normalize(subject.getName()).contains(term))
                 .toList();
-    }
-
-    private static String normalize(String text) {
-        return Normalizer.normalize(text, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "")
-                .toLowerCase(Locale.ROOT)
-                .strip();
     }
 
     @Transactional(readOnly = true)

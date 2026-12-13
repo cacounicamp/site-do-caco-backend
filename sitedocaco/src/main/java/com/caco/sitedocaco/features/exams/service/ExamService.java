@@ -56,9 +56,9 @@ public class ExamService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Exam> getAllExams(Integer year, UUID professorId, String subjectCode, Pageable pageable) {
+    public Page<Exam> getAllExams(Integer year, UUID professorId, UUID typeId, String subjectCode, Pageable pageable) {
         String normalizedSubjectCode = subjectCode == null ? null : subjectCode.trim().toUpperCase();
-        return examRepository.findAllWithFilters(year, professorId, normalizedSubjectCode, pageable);
+        return examRepository.findAllWithFilters(year, professorId, typeId, normalizedSubjectCode, pageable);
     }
 
     @Transactional(readOnly = true)

@@ -46,6 +46,23 @@ class ExamTypeIntegrationTest {
     }
 
     @Test
+    void filtersPublicExamsByType() throws Exception {
+        String types = mvc.perform(get("/public/exams/types")).andReturn().getResponse().getContentAsString();
+        String p1 = JsonPath.<List<String>>read(types, "$[?(@.name == 'P1')].id").getFirst();
+        String p3 = JsonPath.<List<String>>read(types, "$[?(@.name == 'P3')].id").getFirst();
+
+        // O seed cria uma P1 e uma P2 em cada uma das duas disciplinas.
+        mvc.perform(get("/public/exams").param("typeId", p1).param("size", "1"))
+                .andExpect(jsonPath("$.totalElements").value(2))
+                .andExpect(jsonPath("$.totalPages").value(2))
+                .andExpect(jsonPath("$.content[0].type.name").value("P1"));
+        mvc.perform(get("/public/exams").param("typeId", p1).param("subjectCode", "mc102"))
+                .andExpect(jsonPath("$.totalElements").value(1));
+        mvc.perform(get("/public/exams").param("typeId", p3))
+                .andExpect(jsonPath("$.totalElements").value(0));
+    }
+
+    @Test
     void examReferencesEditableType() throws Exception {
         String created = mvc.perform(json(post("/admin/exam-types"), "{\"name\":\"Lista\"}"))
                 .andExpect(status().isCreated())

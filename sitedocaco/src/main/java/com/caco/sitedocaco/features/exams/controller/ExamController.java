@@ -54,9 +54,10 @@ public class ExamController {
     public ResponseEntity<Page<Exam>> getAllExams(
             @RequestParam(required = false) Integer year,
             @RequestParam(required = false) UUID professorId,
+            @RequestParam(required = false) UUID typeId,
             @RequestParam(required = false) String subjectCode,
             @ParameterObject @PageableDefault(size = 20, sort = "year") Pageable pageable) {
-        Page<Exam> exams = examService.getAllExams(year, professorId, subjectCode, pageable);
+        Page<Exam> exams = examService.getAllExams(year, professorId, typeId, subjectCode, pageable);
         return ResponseEntity.ok(exams);
     }
 
