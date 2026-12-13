@@ -1,6 +1,7 @@
 package com.caco.sitedocaco.features.events.repository;
 
 import com.caco.sitedocaco.features.events.entity.Event;
+import com.caco.sitedocaco.features.events.entity.Location;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -15,6 +16,8 @@ import java.util.UUID;
 @Repository
 public interface EventRepository extends JpaRepository<Event, UUID> {
     Optional<Event> findBySlug(String slug);
+
+    boolean existsByLocation(Location location);
 
     // Eventos futuros e em andamento (ordenados por mais próximo)
     @Query("SELECT e FROM Event e WHERE e.endDate >= :now ORDER BY e.startDate ASC")

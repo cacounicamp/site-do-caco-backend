@@ -74,6 +74,9 @@ Se você criar uma funcionalidade nova, acrescente um exemplo dela em
 `shared/config/local/LocalDataSeeder.java`. Se uma mudança de entidade deixar o banco local inconsistente,
 apague a pasta `data/`.
 
+Os locais dos eventos são cadastrados em `/api/admin/locations` e o evento os referencia por `locationId`.
+Em um banco de produção anterior a essa mudança, rode `sitedocaco/scripts/migrar-locais.sql` uma vez.
+
 ### Testes
 
 ```bash

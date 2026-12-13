@@ -44,6 +44,7 @@ public class EventService {
     private final UserEventRepository userEventRepository;
     private final UserService userService;
     private final FileStorage fileStorage;
+    private final LocationService locationService;
 
     @Transactional(readOnly = true)
     public Event getEvent(UUID eventId) {
@@ -194,7 +195,7 @@ public class EventService {
         event.setDescription(dto.description());
         event.setStartDate(dto.startDate());
         event.setEndDate(dto.endDate());
-        event.setLocation(dto.location());
+        if (dto.locationId() != null) event.setLocation(locationService.getLocation(dto.locationId()));
 
         String coverImageUrl = null;
         if( dto.coverImage() != null)
@@ -222,8 +223,8 @@ public class EventService {
         if (dto.description() != null) event.setDescription(dto.description());
         if (dto.startDate() != null) event.setStartDate(dto.startDate());
         if (dto.endDate() != null) event.setEndDate(dto.endDate());
-        if (dto.location() != null) event.setLocation(dto.location());
-        if (dto.locationUrl() != null) event.setLocationUrl(dto.locationUrl());
+        if (dto.removeLocation() != null && dto.removeLocation()) event.setLocation(null);
+        if (dto.locationId() != null) event.setLocation(locationService.getLocation(dto.locationId()));
         if (dto.removeCoverImage() != null && dto.removeCoverImage()) event.setCoverImage(null);
         if (dto.coverImage() != null) {
             String coverImageUrl = fileStorage.store(UploadRequest.of(dto.coverImage(), ImageKind.EVENT_COVER)).url();
@@ -353,6 +354,7 @@ public class EventService {
         }
     }
 
+    @Transactional(readOnly = true)
     public EventResponseDTO getEventBySlug(String slug, UUID userId) {
         Event event = eventRepository.findBySlug(slug)
                 .orElseThrow(() -> new ResourceNotFoundException("Evento não encontrado"));

@@ -12,7 +12,7 @@ public record EventAdminResponseDTO(
         String description,
         LocalDateTime startDate,
         LocalDateTime endDate,
-        String location,
+        LocationDTO location,
         String coverImage,
         Event.EventType type,
         Event.EventImportance importance,

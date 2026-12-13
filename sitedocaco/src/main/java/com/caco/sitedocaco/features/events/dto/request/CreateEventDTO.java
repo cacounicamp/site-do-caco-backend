@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 public record CreateEventDTO(
         @NotBlank(message = "O título é obrigatório")
@@ -23,8 +24,7 @@ public record CreateEventDTO(
         @NotNull(message = "A data de término é obrigatória")
         LocalDateTime endDate,
 
-        String location,
-        String locationUrl,
+        UUID locationId,
         MultipartFile coverImage,
 
         @NotNull(message = "O tipo é obrigatório")

@@ -4,6 +4,7 @@ import com.caco.sitedocaco.features.events.entity.Event;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 public record UpdateEventDTO(
         String title,
@@ -11,8 +12,8 @@ public record UpdateEventDTO(
         String description,
         LocalDateTime startDate,
         LocalDateTime endDate,
-        String location,
-        String locationUrl,
+        UUID locationId,
+        Boolean removeLocation,
         MultipartFile coverImage,
         Boolean removeCoverImage,
         Event.EventType type,

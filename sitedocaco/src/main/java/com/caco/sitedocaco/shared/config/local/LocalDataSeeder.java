@@ -2,8 +2,10 @@ package com.caco.sitedocaco.shared.config.local;
 
 import com.caco.sitedocaco.features.events.entity.Event;
 import com.caco.sitedocaco.features.events.entity.EventGalleryItem;
+import com.caco.sitedocaco.features.events.entity.Location;
 import com.caco.sitedocaco.features.events.repository.EventGalleryItemRepository;
 import com.caco.sitedocaco.features.events.repository.EventRepository;
+import com.caco.sitedocaco.features.events.repository.LocationRepository;
 import com.caco.sitedocaco.features.exams.entity.Exam;
 import com.caco.sitedocaco.features.exams.entity.ExamType;
 import com.caco.sitedocaco.features.exams.entity.Professor;
@@ -76,6 +78,7 @@ public class LocalDataSeeder implements ApplicationRunner {
     private final NewsRepository news;
     private final EventRepository events;
     private final EventGalleryItemRepository gallery;
+    private final LocationRepository locations;
     private final BannerRepository banners;
     private final WarningRepository warnings;
     private final SubjectRepository subjects;
@@ -142,9 +145,15 @@ public class LocalDataSeeder implements ApplicationRunner {
     /** @return o evento que já passou */
     private Event seedEvents() {
         LocalDateTime now = LocalDateTime.now();
-        Event past = event("Churrasco da Computação", "churrasco-exemplo", now.minusDays(30), Event.EventStatus.ENDED);
-        event("Feira de projetos", "feira-exemplo", now.minusHours(1), Event.EventStatus.HAPPENING);
-        event("Maratona de programação", "maratona-exemplo", now.plusDays(14), Event.EventStatus.SCHEDULED);
+        Location location = new Location();
+        location.setName("IC-3");
+        location.setAddress("Av. Albert Einstein, 1251 - Cidade Universitária, Campinas - SP");
+        location.setLocationUrl("https://maps.google.com/?q=IC+Unicamp");
+        locations.save(location);
+
+        Event past = event("Churrasco da Computação", "churrasco-exemplo", location, now.minusDays(30), Event.EventStatus.ENDED);
+        event("Feira de projetos", "feira-exemplo", location, now.minusHours(1), Event.EventStatus.HAPPENING);
+        event("Maratona de programação", "maratona-exemplo", location, now.plusDays(14), Event.EventStatus.SCHEDULED);
 
         EventGalleryItem item = new EventGalleryItem();
         item.setEvent(past);
@@ -155,15 +164,14 @@ public class LocalDataSeeder implements ApplicationRunner {
         return past;
     }
 
-    private Event event(String title, String slug, LocalDateTime start, Event.EventStatus status) {
+    private Event event(String title, String slug, Location location, LocalDateTime start, Event.EventStatus status) {
         Event event = new Event();
         event.setTitle(title);
         event.setSlug(slug);
         event.setDescription("Descrição de exemplo para **" + title + "**.");
         event.setStartDate(start);
         event.setEndDate(start.plusHours(4));
-        event.setLocation("IC-3");
-        event.setLocationUrl("https://maps.google.com/?q=IC+Unicamp");
+        event.setLocation(location);
         event.setCoverImage(image(ImageKind.EVENT_COVER, 800, 600, new Color(60, 130, 90)));
         event.setType(Event.EventType.CACO);
         event.setImportance(Event.EventImportance.MAJOR);
