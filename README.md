@@ -27,6 +27,7 @@ cd site-do-caco-backend/sitedocaco
 ```
 
 A API fica em `http://localhost:8080/api`. Para conferir, abra `http://localhost:8080/api/public/home`.
+O documento OpenAPI de todas as rotas fica em `http://localhost:8080/api/v3/api-docs`.
 
 > Se o `java -version` do terminal não for o 21, aponte `JAVA_HOME` para o JDK certo. O IntelliJ costuma baixar os dele em `~/.jdks`:
 > ```bash

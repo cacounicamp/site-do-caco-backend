@@ -45,7 +45,7 @@ class LocalProfileTest {
                 "/public/home", "/public/news", "/public/news/noticia-exemplo-1",
                 "/public/events/upcoming", "/public/events/past", "/public/events/slug/churrasco-exemplo",
                 "/public/exams", "/public/exams/subjects", "/public/exams/professors",
-                "/public/stickers", "/public/forms/formulario-exemplo"}) {
+                "/public/stickers", "/public/forms/formulario-exemplo", "/v3/api-docs"}) {
             mvc.perform(get(path)).andExpect(status().isOk());
         }
 
