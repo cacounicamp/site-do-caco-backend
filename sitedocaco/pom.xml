@@ -109,12 +109,6 @@
 			<artifactId>hibernate-community-dialects</artifactId>
 		</dependency>
 
-		<dependency>
-			<groupId>org.wiremock.integrations</groupId>
-			<artifactId>wiremock-spring-boot</artifactId>
-			<version>4.2.3</version>
-		</dependency>
-
 		<!-- Rate Limiting -->
 		<dependency>
 			<groupId>com.bucket4j</groupId>
@@ -141,6 +135,10 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 				<configuration>
+					<!-- Vale só para "spring-boot:run" (desenvolvimento). O .jar de produção não herda o perfil. -->
+					<profiles>
+						<profile>local</profile>
+					</profiles>
 					<excludes>
 						<exclude>
 							<groupId>org.projectlombok</groupId>

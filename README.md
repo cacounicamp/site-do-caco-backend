@@ -15,73 +15,93 @@ O backend segue uma arquitetura modular em camadas, organizada por domínio:
 - `dto/request` e `dto/response`: objetos de entrada e saída da API.
 
 
-## Configuração no IntelliJ IDEA
+## Rodando localmente
 
-### Pré-requisitos
-
-- IntelliJ IDEA com suporte a Java e Maven;
-- JDK 21 instalado e configurado;
-- Git.
-
-### Importar o projeto
-
-1. Clone o repositório e abra a pasta do projeto no IntelliJ:
-
-   ```bash
-   git clone https://github.com/cacounicamp/site-do-caco-backend
-   cd site-do-caco-backend
-   ```
-
-2. No IntelliJ, abra o arquivo `sitedocaco/pom.xml` ou a pasta `sitedocaco` como um projeto Maven.
-3. Aguarde o IntelliJ baixar as dependências do Maven.
-4. Em **File > Project Structure > Project**, selecione o **SDK 21**.
-5. Em **Settings > Build, Execution, Deployment > Build Tools > Maven**, confirme que o Maven está usando o JDK 21.
-
-### Configurar a execução local
-
-1. Abra a classe `sitedocaco/src/main/java/com/caco/sitedocaco/SitedocacoApplication.java`.
-2. Clique com o botão direito no método `main` e selecione **Run 'SitedocacoApplication'**. O IntelliJ criará uma configuração automaticamente.
-3. Abra **Run > Edit Configurations...**, selecione essa configuração e defina:
-   - **Working directory:** `<raiz-do-repositório>/sitedocaco`
-   - **Use classpath of module:** `sitedocaco`
-   - **VM options:** `-Dspring.profiles.active=local`
-4. Salve e execute a configuração pelo botão **Run**.
-
-O perfil `local` usa `application-local.properties`, inicia um WireMock para simular o OAuth2 e configura um banco SQLite em `sitedocaco/data/sqlite.db`. A pasta e o arquivo do banco são criados automaticamente na primeira execução.
-
-Ao iniciar, a API estará disponível em:
-
-```text
-http://localhost:8080/api
-```
-
-O mock OAuth2 local escuta em `http://localhost:9988`.
-
-### Configurações opcionais
-
-Antes de executar, edite `sitedocaco/src/main/resources/application-local.properties` caso precise:
-
-- preencher `jwt.secret` para testar autenticação por JWT;
-- preencher `imgbb.api.key` para testar upload de imagens;
-- alterar `app.frontend.url` para apontar para o frontend local.
-
-Não coloque chaves reais no repositório. Para desenvolvimento com MySQL ou OAuth2 real, use `application.properties.example` como referência e mantenha os valores somente na configuração local.
-
-## Executar pelo Maven
-
-Também é possível iniciar o projeto pelo terminal, a partir da pasta `sitedocaco`:
+Tudo roda na sua máquina: não é preciso Docker, MySQL, credenciais do Google nem chaves externas.
+Você só precisa do **JDK 21** e do Git.
 
 ```bash
-mvn spring-boot:run -Dspring-boot.run.profiles=local
+git clone https://github.com/cacounicamp/site-do-caco-backend
+cd site-do-caco-backend/sitedocaco
+./mvnw spring-boot:run        # no Windows: mvnw.cmd spring-boot:run
 ```
+
+A API fica em `http://localhost:8080/api`. Para conferir, abra `http://localhost:8080/api/public/home`.
+
+> Se o `java -version` do terminal não for o 21, aponte `JAVA_HOME` para o JDK certo. O IntelliJ costuma baixar os dele em `~/.jdks`:
+> ```bash
+> JAVA_HOME=~/.jdks/<pasta-do-jdk-21> ./mvnw spring-boot:run
+> ```
+
+### Pelo IntelliJ IDEA
+
+Abra a pasta raiz do repositório, importe `sitedocaco/pom.xml` como projeto Maven, escolha o SDK 21 em
+**File > Project Structure** e rode a configuração **Site do CACo (local)**, que já vem no repositório.
+
+### Com o frontend
+
+No repositório [site-do-caco-frontend](https://github.com/cacounicamp/site-do-caco-frontend), siga o README
+dele e rode o servidor de desenvolvimento. O backend espera o front em `http://localhost:5173`, e o front já
+aponta para `http://localhost:8080` por padrão.
+
+### Entrando com um usuário de teste
+
+Clique em "Entrar com Google" no site. No ambiente local, em vez do Google aparece uma tela para escolher:
+
+| Opção | E-mail | Papel |
+|---|---|---|
+| Super admin | `superadmin@dac.unicamp.br` | `SUPER_ADMIN` |
+| Admin | `admin@dac.unicamp.br` | `ADMIN` |
+| Editor | `editor@dac.unicamp.br` | `EDITOR` |
+| Estudante | `estudante@dac.unicamp.br` | `STUDENT` |
+| Usuário novo | gerado a cada vez | `STUDENT`, sem formulário de perfil |
+
+Sem o front, abra `http://localhost:8080/api/oauth2/authorization/google`. Depois de escolher o usuário, o
+token JWT aparece na barra de endereço (`?token=...`); use-o no cabeçalho `Authorization: Bearer <token>`.
+
+### Dados e arquivos
+
+Na primeira execução o banco é preenchido com dados de exemplo (notícias, eventos, banners, provas,
+adesivos, grupos e um formulário). O código de resgate de adesivo é `TESTE1234`.
+
+O banco (SQLite) e os arquivos enviados ficam em `sitedocaco/data/`, ignorada pelo Git.
+Quem guarda os arquivos é escolhido por `app.storage.provider`: `local` (padrão no perfil `local`) ou
+`imgbb` (padrão fora dele).
+
+**Para recomeçar do zero**, pare a aplicação, apague essa pasta e rode de novo.
+
+Se você criar uma funcionalidade nova, acrescente um exemplo dela em
+`shared/config/local/LocalDataSeeder.java`. Se uma mudança de entidade deixar o banco local inconsistente,
+apague a pasta `data/`.
+
+### Testes
+
+```bash
+./mvnw test
+```
+
+## Como funciona o login
+
+Todas as rotas do backend ficam sob `/api` (em produção, o proxy reverso manda `/api/*` para o backend e o
+resto para o frontend). O login segue a mesma regra:
+
+| Passo | Caminho |
+|---|---|
+| Início | `/api/oauth2/authorization/google` |
+| Retorno do Google | `/api/login/oauth2/code/google` |
+| Volta para o front | `/auth/callback?token=...` |
+
+Em produção, o URI de redirecionamento autorizado no Google Console deve ser
+`https://<domínio>/api/login/oauth2/code/google`. Use `application.properties.example` como referência da
+configuração de produção e nunca coloque segredos no repositório.
 
 ## Contribuições do projeto
 
 Para contribuir:
 
 1. Verifique nas **Issues** se a proposta já foi registrada. Se ela existir, comente informando que pretende trabalhar nela e aguarde a confirmação ou combine a colaboração com quem já estiver responsável. Se não existir, crie uma Issue descrevendo a proposta antes de começar.
-2. Crie um **Fork** do repositório e use a branch `development` como base.
-3. Faça as alterações necessárias no código, seguindo os padrões já adotados no projeto.
+2. Crie um **Fork** do repositório e uma branch a partir de `development`.
+3. Faça as alterações seguindo os padrões do projeto e confira que `./mvnw test` passa.
 4. Abra um **Pull Request** do seu fork para a branch `development` do repositório original, incluindo uma breve descrição do que foi alterado e indicando a Issue relacionada.
 
 

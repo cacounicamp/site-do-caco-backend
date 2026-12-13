@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.infrastructure.storage.imgBB;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import com.caco.sitedocaco.shared.storage.FileStorage;
 import com.caco.sitedocaco.shared.storage.StorageException;
 import com.caco.sitedocaco.shared.storage.StoredFile;
@@ -9,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 @Slf4j
+@ConditionalOnProperty(name = "app.storage.provider", havingValue = "imgbb", matchIfMissing = true)
 @Service
 @RequiredArgsConstructor
 public class ImgBBFileStorage implements FileStorage {

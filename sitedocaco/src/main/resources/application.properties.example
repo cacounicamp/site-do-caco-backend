@@ -26,6 +26,12 @@ jwt.secret=
 # 7 dias em milissegundos
 jwt.expiration=604800000
 
+# Armazenamento de arquivos: "imgbb" (padrão) ou "local" (disco)
+app.storage.provider=imgbb
+# Só para "local": pasta que precisa sobreviver a novos deploys, e URL pública da API (com /api)
+# app.storage.local.dir=
+# app.base-url=
+
 # ImgBB
 imgbb.api.key=
 imgbb.api.url=https://api.imgbb.com/1/upload
