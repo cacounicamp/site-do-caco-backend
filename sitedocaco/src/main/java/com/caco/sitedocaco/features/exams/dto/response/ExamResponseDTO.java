@@ -1,7 +1,6 @@
 // main/java/com.caco.sitedocaco.modules.exams.dto.response.ExamResponseDTO.java
 package com.caco.sitedocaco.features.exams.dto.response;
 
-import com.caco.sitedocaco.features.exams.entity.ExamType;
 import com.caco.sitedocaco.features.exams.entity.Exam;
 import com.caco.sitedocaco.features.exams.entity.Subject;
 
@@ -12,7 +11,7 @@ public record ExamResponseDTO(
         String subjectCode,
         String subjectName,
         Integer year,
-        ExamType type,
+        ExamTypeDTO type,
         String fileUrl
 ) {
     public static ExamResponseDTO fromEntity(Exam exam) {
@@ -22,7 +21,7 @@ public record ExamResponseDTO(
                 subject != null ? subject.getSubjectCode() : null,
                 subject != null ? subject.getName() : null,
                 exam.getYear(),
-                exam.getType(),
+                ExamTypeDTO.fromEntity(exam.getType()),
                 exam.getFileUrl()
         );
     }

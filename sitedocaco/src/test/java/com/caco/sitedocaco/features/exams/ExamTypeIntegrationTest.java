@@ -1,0 +1,86 @@
+package com.caco.sitedocaco.features.exams;
+
+import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
+
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@ActiveProfiles("local")
+@AutoConfigureMockMvc
+class ExamTypeIntegrationTest {
+
+    private static final RequestPostProcessor ADMIN = user("admin@dac.unicamp.br").roles("ADMIN");
+
+    @TempDir
+    static Path dir;
+
+    @DynamicPropertySource
+    static void isolatedData(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", () -> "jdbc:sqlite:" + dir.resolve("exam-types.db"));
+        registry.add("app.storage.local.dir", () -> dir.resolve("uploads").toString());
+    }
+
+    @Autowired MockMvc mvc;
+
+    private MockHttpServletRequestBuilder json(MockHttpServletRequestBuilder request, String body) {
+        return request.with(ADMIN).contentType(MediaType.APPLICATION_JSON).content(body);
+    }
+
+    @Test
+    void examReferencesEditableType() throws Exception {
+        String created = mvc.perform(json(post("/admin/exam-types"), "{\"name\":\"Lista\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.displayOrder").value(8)) // depois dos sete do seed
+                .andReturn().getResponse().getContentAsString();
+        String typeId = JsonPath.read(created, "$.id");
+
+        mvc.perform(json(post("/admin/exam-types"), "{\"name\":\"lista\"}"))
+                .andExpect(status().isBadRequest());
+
+        String exam = mvc.perform(json(post("/admin/exams"),
+                        "{\"subjectCode\":\"MC102\",\"year\":2026,\"typeId\":\"" + typeId
+                                + "\",\"fileUrl\":\"https://example.com/a.pdf\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.type.name").value("Lista"))
+                .andReturn().getResponse().getContentAsString();
+        String examId = JsonPath.read(exam, "$.id");
+
+        // Renomear o tipo reflete na prova.
+        mvc.perform(json(put("/admin/exam-types/" + typeId), "{\"name\":\"Lista de exercícios\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.displayOrder").value(8));
+        mvc.perform(get("/admin/exams/" + examId).with(ADMIN))
+                .andExpect(jsonPath("$.type.name").value("Lista de exercícios"));
+
+        mvc.perform(delete("/admin/exam-types/" + typeId).with(ADMIN))
+                .andExpect(status().isBadRequest());
+        mvc.perform(delete("/admin/exams/" + examId).with(ADMIN))
+                .andExpect(status().isNoContent());
+        mvc.perform(delete("/admin/exam-types/" + typeId).with(ADMIN))
+                .andExpect(status().isNoContent());
+
+        String types = mvc.perform(get("/public/exams/types"))
+                .andReturn().getResponse().getContentAsString();
+        List<String> names = JsonPath.read(types, "$[*].name");
+        assertThat(names).containsExactly("P1", "P2", "P3", "Exame", "Testinho", "Sub", "Outros");
+    }
+}

@@ -1,11 +1,23 @@
 package com.caco.sitedocaco.features.exams.entity;
 
-public enum ExamType {
-    P1,
-    P2,
-    P3,
-    EXAME,
-    SUB,
-    TESTINHO,
-    OUTROS
+import jakarta.persistence.*;
+import lombok.Data;
+
+import java.util.UUID;
+
+/** Tipo de material de uma disciplina (P1, Exame, Testinho...), cadastrado pelo painel admin. */
+@Entity
+@Table(name = "exam_type")
+@Data
+public class ExamType {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    @Column(nullable = false, unique = true, length = 60)
+    private String name;
+
+    @Column(nullable = false)
+    private int displayOrder;
 }

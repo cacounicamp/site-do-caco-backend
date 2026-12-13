@@ -15,7 +15,7 @@ public class Exam {
         - `UUID id`
         - `Subject subject` (Disciplina, ManyToOne)
         - `Integer year`
-        - `ExamType type` (Enum: `P1`, `P2`, `P3`, `EXAME`, `SUB`, `OUTROS`)
+        - `ExamType type` (ManyToOne, cadastrado pelo admin)
         - `String fileUrl`
     */
 
@@ -32,7 +32,8 @@ public class Exam {
     private @Nullable Professor professor;
 
     private Integer year;
-    @Enumerated(EnumType.STRING)
+    @ManyToOne
+    @JoinColumn(name = "type_id")
     private ExamType type;
 
     @Column(nullable = false)

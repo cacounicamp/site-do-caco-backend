@@ -1,6 +1,5 @@
 package com.caco.sitedocaco.features.exams.dto.request;
 
-import com.caco.sitedocaco.features.exams.entity.ExamType;
 
 import java.util.UUID;
 
@@ -9,6 +8,6 @@ public record UpdateExamDTO(
         UUID professorId,
         Boolean removeProfessor,
         Integer year,
-        ExamType type,
+        UUID typeId,
         String fileUrl
 ) {}

@@ -1,7 +1,9 @@
 package com.caco.sitedocaco.features.exams.controller;
 
 import org.springdoc.core.annotations.ParameterObject;
+import com.caco.sitedocaco.features.exams.dto.response.ExamTypeDTO;
 import com.caco.sitedocaco.features.exams.dto.response.ExamWithoutSubjectDTO;
+import com.caco.sitedocaco.features.exams.service.ExamTypeService;
 import com.caco.sitedocaco.features.exams.entity.Exam;
 import com.caco.sitedocaco.features.exams.entity.Subject;
 import com.caco.sitedocaco.shared.security.ratelimit.RateLimit;
@@ -28,6 +30,7 @@ public class ExamController {
     private final SubjectService subjectService;
     private final ExamService examService;
     private final ProfessorService professorService;
+    private final ExamTypeService examTypeService;
 
     @GetMapping("/subjects")
     public ResponseEntity<Page<Subject>> getAllSubjects(@ParameterObject @PageableDefault(size = 20, sort = "name") Pageable pageable) {
@@ -57,6 +60,11 @@ public class ExamController {
             @ParameterObject @PageableDefault(size = 20, sort = "year") Pageable pageable) {
         Page<ExamWithoutSubjectDTO> exams = examService.getExamsBySubject(subjectCode, pageable);
         return ResponseEntity.ok(exams);
+    }
+
+    @GetMapping("/types")
+    public ResponseEntity<List<ExamTypeDTO>> getAllTypes() {
+        return ResponseEntity.ok(examTypeService.list());
     }
 
     @GetMapping("/years")

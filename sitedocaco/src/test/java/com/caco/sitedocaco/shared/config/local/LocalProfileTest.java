@@ -44,7 +44,7 @@ class LocalProfileTest {
         for (String path : new String[]{
                 "/public/home", "/public/news", "/public/news/noticia-exemplo-1",
                 "/public/events/upcoming", "/public/events/past", "/public/events/slug/churrasco-exemplo",
-                "/public/exams", "/public/exams/subjects", "/public/exams/professors",
+                "/public/exams", "/public/exams/subjects", "/public/exams/professors", "/public/exams/types",
                 "/public/stickers", "/public/forms/formulario-exemplo", "/v3/api-docs"}) {
             mvc.perform(get(path)).andExpect(status().isOk());
         }

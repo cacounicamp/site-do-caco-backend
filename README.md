@@ -78,6 +78,9 @@ apague a pasta `data/`.
 Os locais dos eventos são cadastrados em `/api/admin/locations` e o evento os referencia por `locationId`.
 Em um banco de produção anterior a essa mudança, rode `sitedocaco/scripts/migrar-locais.sql` uma vez.
 
+Os tipos de prova (P1, Exame, Testinho...) são cadastrados em `/api/admin/exam-types`, e a prova os referencia por
+`typeId`. Em um banco de produção anterior a essa mudança, rode `sitedocaco/scripts/migrar-tipos-de-prova.sql` uma vez.
+
 ### Testes
 
 ```bash

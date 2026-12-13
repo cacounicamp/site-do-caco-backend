@@ -11,6 +11,7 @@ import com.caco.sitedocaco.features.exams.entity.ExamType;
 import com.caco.sitedocaco.features.exams.entity.Professor;
 import com.caco.sitedocaco.features.exams.entity.Subject;
 import com.caco.sitedocaco.features.exams.repository.ExamRepository;
+import com.caco.sitedocaco.features.exams.repository.ExamTypeRepository;
 import com.caco.sitedocaco.features.exams.repository.ProfessorRepository;
 import com.caco.sitedocaco.features.exams.repository.SubjectRepository;
 import com.caco.sitedocaco.features.forms.entity.*;
@@ -60,6 +61,8 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -84,6 +87,7 @@ public class LocalDataSeeder implements ApplicationRunner {
     private final SubjectRepository subjects;
     private final ProfessorRepository professors;
     private final ExamRepository exams;
+    private final ExamTypeRepository examTypes;
     private final StickerRepository stickers;
     private final UserStickerRepository userStickers;
     private final RedemptionCodeRepository redemptionCodes;
@@ -204,6 +208,15 @@ public class LocalDataSeeder implements ApplicationRunner {
         professor.setName("Professor Exemplo");
         professors.save(professor);
 
+        String[] names = {"P1", "P2", "P3", "Exame", "Testinho", "Sub", "Outros"};
+        List<ExamType> types = new ArrayList<>();
+        for (int i = 0; i < names.length; i++) {
+            ExamType type = new ExamType();
+            type.setName(names[i]);
+            type.setDisplayOrder(i + 1);
+            types.add(examTypes.save(type));
+        }
+
         String pdfUrl = store(DocumentKind.EXAM_PDF, pdf(), "prova.pdf", "application/pdf");
         String[][] list = {{"MC102", "Algoritmos e Programação de Computadores"}, {"MC202", "Estruturas de Dados"}};
         for (String[] data : list) {
@@ -212,7 +225,7 @@ public class LocalDataSeeder implements ApplicationRunner {
             subject.setName(data[1]);
             subject = subjects.save(subject);
 
-            for (ExamType type : new ExamType[]{ExamType.P1, ExamType.P2}) {
+            for (ExamType type : types.subList(0, 2)) {
                 Exam exam = new Exam();
                 exam.setSubject(subject);
                 exam.setProfessor(professor);
