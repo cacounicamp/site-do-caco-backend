@@ -32,6 +32,7 @@ public class StickerAdminController {
     private final RedemptionCodeService redemptionCodeService;
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<StickerAdminDTO> create(
             @ModelAttribute @Valid CreateStickerDTO dto
     ) throws IOException {
@@ -49,6 +50,7 @@ public class StickerAdminController {
     }
 
     @PostMapping("/{stickerId}/codes")
+    @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<RedemptionCodeBatchResponseDTO> generateCodes(
             @PathVariable UUID stickerId,
             @RequestBody @Valid GenerateRedemptionCodesDTO dto

@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.features.users.dto.response;
 
+import org.jspecify.annotations.Nullable;
 import com.caco.sitedocaco.features.users.entity.UserProfile;
 import com.caco.sitedocaco.shared.entity.CourseType;
 
@@ -9,7 +10,7 @@ import java.util.UUID;
 public record UserProfileResponse(
         UUID id,
         CourseType course,
-        String otherCourseName,
+        @Nullable String otherCourseName,
         int entryYear,
         LocalDateTime createdAt
 ) {

@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.features.home.entity;
 
+import org.jspecify.annotations.Nullable;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -23,7 +24,7 @@ public class Banner {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
     private String title;
-    private String imageUrl;
+    private @Nullable String imageUrl;
     private String targetLink;
     private Integer displayOrder;
     private Boolean active;

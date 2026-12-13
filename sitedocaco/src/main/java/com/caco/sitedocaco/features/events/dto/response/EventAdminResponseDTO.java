@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.features.events.dto.response;
 
+import org.jspecify.annotations.Nullable;
 import com.caco.sitedocaco.features.events.entity.Event;
 
 import java.time.LocalDateTime;
@@ -12,8 +13,8 @@ public record EventAdminResponseDTO(
         String description,
         LocalDateTime startDate,
         LocalDateTime endDate,
-        LocationDTO location,
-        String coverImage,
+        @Nullable LocationDTO location,
+        @Nullable String coverImage,
         Event.EventType type,
         Event.EventImportance importance,
         Event.EventStatus status,

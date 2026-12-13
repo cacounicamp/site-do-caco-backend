@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.shared.config.local;
 
+import io.swagger.v3.oas.annotations.Hidden;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -23,6 +24,7 @@ import java.util.UUID;
 @RestController
 @Profile("local")
 @RequestMapping("/dev/oauth")
+@Hidden // é só o login de desenvolvimento: fica fora do documento OpenAPI
 public class LocalOAuthController {
 
     @GetMapping(value = "/authorize", produces = "text/html;charset=UTF-8")

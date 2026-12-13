@@ -29,6 +29,7 @@ public class WhatsAppGroupAdminController {
     }
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<WhatsAppGroupDTO> create(@Valid @RequestBody WhatsAppGroupRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(whatsAppGroupService.create(request));
     }
@@ -41,6 +42,7 @@ public class WhatsAppGroupAdminController {
     }
 
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
         whatsAppGroupService.delete(id);
         return ResponseEntity.noContent().build();

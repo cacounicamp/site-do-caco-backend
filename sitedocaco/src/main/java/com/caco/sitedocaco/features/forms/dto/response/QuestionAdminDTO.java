@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.features.forms.dto.response;
 
+import org.jspecify.annotations.Nullable;
 import com.caco.sitedocaco.features.forms.entity.FormQuestion;
 import com.caco.sitedocaco.features.forms.entity.QuestionType;
 import com.caco.sitedocaco.features.forms.entity.TextFormat;
@@ -11,23 +12,23 @@ public record QuestionAdminDTO(
         UUID id,
         String code,
         String prompt,
-        String helpText,
+        @Nullable String helpText,
         QuestionType type,
         boolean required,
         boolean active,
         int displayOrder,
-        String section,
-        String optionSetSlug,
-        TextFormat textFormat,
-        Integer minValue,
-        Integer maxValue,
-        ConditionDTO showIf,
+        @Nullable String section,
+        @Nullable String optionSetSlug,
+        @Nullable TextFormat textFormat,
+        @Nullable Integer minValue,
+        @Nullable Integer maxValue,
+        @Nullable ConditionDTO showIf,
         /** Com respostas, o tipo e o conjunto de opções ficam travados e a pergunta não pode ser excluída. */
         boolean hasAnswers,
         /** Só para FILE. Valor configurado (vazio = usa o catálogo completo por padrão). */
-        Set<String> allowedExtensions,
+        @Nullable Set<String> allowedExtensions,
         /** Só para FILE. Valor configurado (nulo = usa o padrão de 3MB). */
-        Integer maxFileSizeBytes
+        @Nullable Integer maxFileSizeBytes
 ) {
     public static QuestionAdminDTO from(FormQuestion question, boolean hasAnswers) {
         return new QuestionAdminDTO(

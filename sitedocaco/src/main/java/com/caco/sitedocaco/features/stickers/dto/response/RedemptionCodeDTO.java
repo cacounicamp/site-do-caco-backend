@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.features.stickers.dto.response;
 
+import org.jspecify.annotations.Nullable;
 import com.caco.sitedocaco.features.stickers.entity.RedemptionCode;
 
 import java.time.LocalDateTime;
@@ -10,7 +11,7 @@ public record RedemptionCodeDTO(
         UUID stickerId,
         Boolean oneTimeUse,
         Boolean used,
-        LocalDateTime expiresAt
+        @Nullable LocalDateTime expiresAt
 ) {
     public static RedemptionCodeDTO fromEntity(RedemptionCode entity) {
         return new RedemptionCodeDTO(

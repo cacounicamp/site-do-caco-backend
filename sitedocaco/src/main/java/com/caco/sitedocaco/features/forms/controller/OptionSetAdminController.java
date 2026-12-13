@@ -35,6 +35,7 @@ public class OptionSetAdminController {
     }
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<OptionSetDTO> create(@Valid @RequestBody CreateOptionSetDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(optionSetAdminService.create(dto));
     }
@@ -45,6 +46,7 @@ public class OptionSetAdminController {
     }
 
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
         optionSetAdminService.delete(id);
         return ResponseEntity.noContent().build();

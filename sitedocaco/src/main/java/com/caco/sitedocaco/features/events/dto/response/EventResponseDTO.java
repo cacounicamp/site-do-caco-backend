@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.features.events.dto.response;
 
+import org.jspecify.annotations.Nullable;
 import com.caco.sitedocaco.features.events.entity.Event;
 import com.caco.sitedocaco.features.events.entity.UserEvent;
 
@@ -14,13 +15,13 @@ public record EventResponseDTO(
         String description,
         LocalDateTime startDate,
         LocalDateTime endDate,
-        LocationDTO location,
-        String coverImage,
+        @Nullable LocationDTO location,
+        @Nullable String coverImage,
         Event.EventType type,
         Event.EventImportance importance,
         Event.EventStatus status,
         List<EventGalleryItemDTO> gallery,
-        UserEvent.ParticipationStatus userParticipationStatus
+        UserEvent.@Nullable ParticipationStatus userParticipationStatus
 ) {
     public static EventResponseDTO fromEntity(
             Event event,

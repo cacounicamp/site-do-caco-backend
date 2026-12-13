@@ -42,6 +42,7 @@ public class FormAdminController {
     }
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<FormAdminDTO> create(@Valid @RequestBody CreateFormDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(formAdminService.create(dto));
     }
@@ -52,6 +53,7 @@ public class FormAdminController {
     }
 
     @DeleteMapping("/{formId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public ResponseEntity<Void> delete(@PathVariable UUID formId) {
         formAdminService.delete(formId);
         return ResponseEntity.noContent().build();
@@ -60,6 +62,7 @@ public class FormAdminController {
     // ── Perguntas ─────────────────────────────────────────────────────────────
 
     @PostMapping("/{formId}/questions")
+    @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<QuestionAdminDTO> createQuestion(
             @PathVariable UUID formId,
             @Valid @RequestBody CreateFormQuestionDTO dto) {
@@ -75,6 +78,7 @@ public class FormAdminController {
     }
 
     @DeleteMapping("/{formId}/questions/{questionId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public ResponseEntity<Void> deleteQuestion(@PathVariable UUID formId, @PathVariable UUID questionId) {
         questionAdminService.delete(formId, questionId);
         return ResponseEntity.noContent().build();

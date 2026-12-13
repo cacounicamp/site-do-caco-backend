@@ -25,6 +25,7 @@ public class UserProfileController {
     // Formulário de perfil: ação única e sensível — limite bastante conservador
     @RateLimit(capacity = 5, refillTokens = 5)
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<UserProfileResponse> submitForm(@Valid @RequestBody UserProfileFormRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(userProfileService.submitForm(request));
     }

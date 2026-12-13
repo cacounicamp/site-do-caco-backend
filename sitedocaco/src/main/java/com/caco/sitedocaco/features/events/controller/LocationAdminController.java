@@ -29,6 +29,7 @@ public class LocationAdminController {
     }
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<LocationDTO> create(@Valid @RequestBody SaveLocationDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(locationService.create(dto));
     }

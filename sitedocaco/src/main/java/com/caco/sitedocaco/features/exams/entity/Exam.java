@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.features.exams.entity;
 
+import org.jspecify.annotations.Nullable;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -28,7 +29,7 @@ public class Exam {
 
     @ManyToOne
     @JoinColumn(name = "professor_id", nullable = true)
-    private Professor professor;
+    private @Nullable Professor professor;
 
     private Integer year;
     @Enumerated(EnumType.STRING)

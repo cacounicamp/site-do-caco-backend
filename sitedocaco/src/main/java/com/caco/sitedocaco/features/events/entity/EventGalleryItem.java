@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.features.events.entity;
 
+import org.jspecify.annotations.Nullable;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -35,5 +36,5 @@ public class EventGalleryItem {
     private MediaType type;
 
     @Column(columnDefinition = "TEXT")
-    private String caption;
+    private @Nullable String caption;
 }

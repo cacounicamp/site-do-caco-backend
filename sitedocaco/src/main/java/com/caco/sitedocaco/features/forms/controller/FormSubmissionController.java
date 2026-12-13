@@ -55,6 +55,7 @@ public class FormSubmissionController {
     }
 
     @DeleteMapping("/files/{questionCode}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public ResponseEntity<Void> removeFile(@PathVariable String slug, @PathVariable String questionCode) {
         submissionService.removeFile(slug, questionCode);
         return ResponseEntity.noContent().build();
@@ -70,6 +71,7 @@ public class FormSubmissionController {
     /** Cria uma entrada em branco; use PUT /submissions/{id} para preenchê-la (e /files antes, se houver anexo). */
     @RateLimit(capacity = 10, refillTokens = 10)
     @PostMapping("/submissions")
+    @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<MySubmissionDTO> createSubmission(@PathVariable String slug) {
         return ResponseEntity.status(HttpStatus.CREATED).body(submissionService.createSubmissionEntry(slug));
     }
@@ -89,6 +91,7 @@ public class FormSubmissionController {
     }
 
     @DeleteMapping("/submissions/{submissionId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public ResponseEntity<Void> deleteSubmission(@PathVariable String slug, @PathVariable UUID submissionId) {
         submissionService.deleteSubmissionEntry(slug, submissionId);
         return ResponseEntity.noContent().build();
@@ -105,6 +108,7 @@ public class FormSubmissionController {
     }
 
     @DeleteMapping("/submissions/{submissionId}/files/{questionCode}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public ResponseEntity<Void> removeFileFromEntry(
             @PathVariable String slug,
             @PathVariable UUID submissionId,

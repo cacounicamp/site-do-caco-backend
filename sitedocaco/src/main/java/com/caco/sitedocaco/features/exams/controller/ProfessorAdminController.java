@@ -25,6 +25,7 @@ public class ProfessorAdminController {
     private final ProfessorService professorService;
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<Professor> createProfessor(@RequestBody @Valid CreateProfessorDTO dto) {
         Professor professor = professorService.createProfessor(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(professor);
@@ -51,6 +52,7 @@ public class ProfessorAdminController {
     }
 
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public ResponseEntity<Void> deleteProfessor(@PathVariable UUID id) {
         professorService.deleteProfessor(id);
         return ResponseEntity.noContent().build();

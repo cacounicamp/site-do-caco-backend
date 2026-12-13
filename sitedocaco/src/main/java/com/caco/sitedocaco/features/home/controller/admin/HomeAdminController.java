@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.features.home.controller.admin;
 
+import org.springframework.http.HttpStatus;
 import com.caco.sitedocaco.features.home.dto.request.CreateBannerDTO;
 import com.caco.sitedocaco.features.home.dto.request.CreateWarningDTO;
 import com.caco.sitedocaco.features.home.dto.request.ReorderBannersDTO;
@@ -69,6 +70,7 @@ public class HomeAdminController {
     }
 
     @PutMapping("/banners/reorder")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
     public ResponseEntity<Void> reorderBanners(@RequestBody @Valid ReorderBannersDTO dto) {
         bannerService.reorderBanners(dto.bannerIds());
@@ -76,6 +78,7 @@ public class HomeAdminController {
     }
 
     @DeleteMapping("/banners/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
     public ResponseEntity<Void> deleteBanner(@PathVariable UUID id) {
         bannerService.deleteBanner(id);
@@ -103,6 +106,7 @@ public class HomeAdminController {
     }
 
     @PutMapping("/warnings/{id}/expire")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
     public ResponseEntity<Void> expireWarning(@PathVariable UUID id) {
         warningService.expireWarningNow(id);
@@ -110,6 +114,7 @@ public class HomeAdminController {
     }
 
     @DeleteMapping("/warnings/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
     public ResponseEntity<Void> deleteWarning(@PathVariable UUID id) {
         warningService.deleteWarning(id);
