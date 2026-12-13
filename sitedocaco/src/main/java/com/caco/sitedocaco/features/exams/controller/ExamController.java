@@ -38,6 +38,12 @@ public class ExamController {
         return ResponseEntity.ok(subjects);
     }
 
+    /** @param q trecho do código ou do nome da disciplina; em branco devolve lista vazia */
+    @GetMapping("/subjects/search")
+    public ResponseEntity<List<Subject>> searchSubjects(@RequestParam String q) {
+        return ResponseEntity.ok(subjectService.searchSubjects(q));
+    }
+
     @GetMapping("/subjects/all")
     public ResponseEntity<List<Subject>> getAllSubjectsWithoutPagination() {
         List<Subject> subjects = subjectService.getAllSubjects();
