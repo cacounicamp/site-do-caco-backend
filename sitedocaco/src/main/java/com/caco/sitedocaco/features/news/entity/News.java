@@ -24,7 +24,6 @@ public class News {
         - `String slug` (Unique, indexado)
         - `String summary` (Max 255 chars)
         - `String content` (TEXT/CLOB - Markdown)
-        - `String coverImage`
         - `User author` (ManyToOne)
         - `LocalDateTime publishDate`
     */
@@ -44,8 +43,6 @@ public class News {
 
     @Lob
     private String content;
-
-    private String coverImage;
 
     @ManyToOne
     private User author;

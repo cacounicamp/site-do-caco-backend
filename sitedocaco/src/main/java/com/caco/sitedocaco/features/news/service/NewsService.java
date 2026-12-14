@@ -9,9 +9,6 @@ import com.caco.sitedocaco.features.users.service.UserService;
 import com.caco.sitedocaco.features.news.entity.News;
 import com.caco.sitedocaco.shared.exception.ResourceNotFoundException;
 import com.caco.sitedocaco.features.news.repository.NewsRepository;
-import com.caco.sitedocaco.shared.storage.FileStorage;
-import com.caco.sitedocaco.shared.storage.UploadRequest;
-import com.caco.sitedocaco.shared.storage.kind.ImageKind;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -20,7 +17,6 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -31,7 +27,6 @@ public class NewsService {
 
     private final NewsRepository newsRepository;
     private final UserService userService;
-    private final FileStorage fileStorage;
 
     @Transactional(readOnly = true)
     public List<NewsSummaryDTO> getLatestNews(int limit) {
@@ -61,7 +56,7 @@ public class NewsService {
     }
 
     @Transactional
-    public NewsDetailDTO createNews(CreateNewsDTO dto, UUID authorId) throws IOException {
+    public NewsDetailDTO createNews(CreateNewsDTO dto, UUID authorId) {
         User author = userService.getUserById(authorId);
 
         // Valida unicidade do slug
@@ -77,16 +72,11 @@ public class NewsService {
         news.setAuthor(author);
         news.setPublishDate(LocalDateTime.now());
 
-        if (dto.coverImage() != null && !dto.coverImage().isEmpty()) {
-            String url = fileStorage.store(UploadRequest.of(dto.coverImage(), ImageKind.NEWS_COVER)).url();
-            news.setCoverImage(url);
-        }
-
         return toDetailDTO(newsRepository.save(news));
     }
 
     @Transactional
-    public NewsDetailDTO updateNews(UUID id, UpdateNewsDTO dto, UUID requesterId, boolean isAdmin) throws IOException {
+    public NewsDetailDTO updateNews(UUID id, UpdateNewsDTO dto, UUID requesterId, boolean isAdmin) {
         News news = newsRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Notícia não encontrada"));
 
@@ -106,16 +96,6 @@ public class NewsService {
 
         if (dto.summary() != null) news.setSummary(dto.summary());
         if (dto.content() != null) news.setContent(dto.content());
-
-        // Remoção explícita da imagem
-        if (Boolean.TRUE.equals(dto.removeCoverImage())) {
-            news.setCoverImage(null);
-        }
-        // Upload de nova imagem (sobrescreve remoção se ambos vierem, nova imagem tem prioridade)
-        if (dto.coverImage() != null && !dto.coverImage().isEmpty()) {
-            String url = fileStorage.store(UploadRequest.of(dto.coverImage(), ImageKind.NEWS_COVER)).url();
-            news.setCoverImage(url);
-        }
 
         return toDetailDTO(newsRepository.save(news));
     }
@@ -144,18 +124,17 @@ public class NewsService {
                 news.getSlug(),
                 news.getSummary(),
                 news.getContent(),
-                news.getCoverImage(),
                 news.getPublishDate()
         );
     }
 
     private NewsSummaryDTO toSummary(NewsSummaryDTO dto) {
         return new NewsSummaryDTO(dto.id(), dto.title(), dto.slug(),
-                dto.summary(), dto.coverImage(), dto.publishDate());
+                dto.summary(), dto.publishDate());
     }
 
     private NewsDetailDTO toDetail(NewsDetailDTO dto) {
         return new NewsDetailDTO(dto.id(), dto.title(), dto.slug(),
-                dto.summary(), dto.content(), dto.coverImage(), dto.publishDate());
+                dto.summary(), dto.content(), dto.publishDate());
     }
 }

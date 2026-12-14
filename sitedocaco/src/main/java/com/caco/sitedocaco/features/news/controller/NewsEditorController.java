@@ -18,7 +18,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.io.IOException;
 import java.net.URI;
 import java.util.UUID;
 
@@ -50,7 +49,7 @@ public class NewsEditorController {
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<NewsDetailDTO> createNews(
-            @ModelAttribute @Valid CreateNewsDTO dto) throws IOException {
+            @ModelAttribute @Valid CreateNewsDTO dto) {
         UUID userId = userService.getCurrentUser().getId();
         NewsDetailDTO created = newsService.createNews(dto, userId);
         return ResponseEntity.created(URI.create("/public/news/" + created.slug())).body(created);
@@ -59,7 +58,7 @@ public class NewsEditorController {
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<NewsDetailDTO> updateNews(
             @PathVariable UUID id,
-            @ModelAttribute UpdateNewsDTO dto) throws IOException {
+            @ModelAttribute UpdateNewsDTO dto) {
         UUID userId = userService.getCurrentUser().getId();
         return ResponseEntity.ok(newsService.updateNews(id, dto, userId, false));
     }

@@ -139,7 +139,6 @@ public class LocalDataSeeder implements ApplicationRunner {
                     .slug("noticia-exemplo-" + (i + 1))
                     .summary("Resumo da notícia de exemplo " + (i + 1) + ".")
                     .content("## " + titles[i] + "\n\nTexto de exemplo em **Markdown**.")
-                    .coverImage(image(ImageKind.NEWS_COVER, 600, 400, new Color(40, 90, 160)))
                     .author(author)
                     .publishDate(LocalDateTime.now().minusDays(i + 1))
                     .build());
