@@ -36,11 +36,42 @@ import java.util.stream.IntStream;
 @RequiredArgsConstructor
 class EventSeeder implements LocalSeeder {
 
-    private static final List<String> ROOMS = List.of(
-            "Auditório do IC", "IC-3.5 · Sala 352", "IC-4 · Sala de convivência", "Laboratório CC00",
-            "Laboratório CC02", "Ciclo Básico · CB01", "Ciclo Básico · CB12", "Pavilhão Básico · PB18",
-            "Praça da Paz", "Restaurante Universitário", "Biblioteca Central · Auditório", "Teatro de Arena",
-            "Ginásio Multidisciplinar", "FEEC · Salão Nobre", "IMECC · Sala 224", "Online (videochamada)");
+    // "src" do "Incorporar um mapa" do Google Maps: o site só mostra o mapa na página com esse tipo de link
+    private static final String IC_MAP =
+            "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14734.283015868898!2d-47.06153522000167!3d-22.82960431711823!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94c8c153684c9b8d%3A0x1aa3c51e3317b873!2sInstituto%20de%20Computa%C3%A7%C3%A3o%20-%20IC%203%20%2F%203.5%20-%20Unicamp!5e0!3m2!1spt-BR!2sbr!4v1797221028181!5m2!1spt-BR!2sbr";
+    private static final String FEEC_MAP =
+            "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3517.1195414933927!2d-47.06334006225142!3d-22.819057495631505!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94c8c7672a66bf5d%3A0xe2ac1445ada25c91!2sFaculdade%20de%20Engenharia%20El%C3%A9trica%20e%20de%20Computa%C3%A7%C3%A3o%20da%20Universidade%20Estadual%20de%20Campinas%20-%20FEEC%2FUNICAMP!5e0!3m2!1spt-BR!2sbr!4v1797280757235!5m2!1spt-BR!2sbr";
+    private static final String IE_MAP =
+            "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3517.173076308101!2d-47.0672207519464!3d-22.816984666387796!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94c8c15302cf02a1%3A0xe7d6404b5454e569!2sInstituto%20de%20Economia%20da%20Unicamp!5e0!3m2!1spt-BR!2sbr!4v1797280778650!5m2!1spt-BR!2sbr";
+    private static final String PRACA_MAP =
+            "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3517.1067819995696!2d-47.070235372716205!3d-22.819551507688075!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94c8c6ae21e92531%3A0x216193ce0f42e6e!2sPra%C3%A7a%20da%20Paz!5e0!3m2!1spt-BR!2sbr!4v1797280855071!5m2!1spt-BR!2sbr";
+    private static final String OBSERVATORIO_MAP =
+            "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1779.3015123013445!2d-47.060285140617495!3d-22.81516388311958!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94c8c40034d8274d%3A0x46cd3d916e17dd67!2sMuseu%20Explorat%C3%B3rio%20de%20Ci%C3%AAncias!5e0!3m2!1spt-BR!2sbr!4v1797280914883!5m2!1spt-BR!2sbr";
+
+    private static final String CAMPUS = "Cidade Universitária Zeferino Vaz, Campinas - SP";
+
+    /** Os cinco primeiros são os lugares com mapa próprio; salas usam o do prédio. Endereço e mapa são opcionais. */
+    private static final List<Place> PLACES = List.of(
+            new Place("Instituto de Computação", "Av. Albert Einstein, 1251 - " + CAMPUS, IC_MAP),
+            new Place("FEEC", CAMPUS, FEEC_MAP),
+            new Place("Instituto de Economia", CAMPUS, IE_MAP),
+            new Place("Praça da Paz", CAMPUS, PRACA_MAP),
+            new Place("Observatório", CAMPUS, OBSERVATORIO_MAP),
+            new Place("Auditório do IC", CAMPUS, IC_MAP),
+            new Place("IC-3.5 · Sala 352", CAMPUS, IC_MAP),
+            new Place("FEEC · Salão Nobre", CAMPUS, FEEC_MAP),
+            new Place("Online (videochamada)", null, null),
+            new Place("IC-4 · Sala de convivência", null, IC_MAP),
+            new Place("Laboratório CC00", CAMPUS, IC_MAP),
+            new Place("Laboratório CC02", CAMPUS, IC_MAP),
+            new Place("Ciclo Básico · CB01", CAMPUS, null),
+            new Place("Ciclo Básico · CB12", CAMPUS, null),
+            new Place("Pavilhão Básico · PB18", CAMPUS, null),
+            new Place("Restaurante Universitário", CAMPUS, null),
+            new Place("Biblioteca Central · Auditório", CAMPUS, null),
+            new Place("Teatro de Arena", null, null),
+            new Place("Ginásio Multidisciplinar", CAMPUS, null),
+            new Place("IMECC · Sala 224", CAMPUS, null));
 
     private static final List<String> FORMATS = List.of(
             "Workshop de %s", "Palestra: %s", "Minicurso de %s", "Roda de conversa sobre %s", "Oficina de %s",
@@ -65,6 +96,9 @@ class EventSeeder implements LocalSeeder {
     private final SeedContext context;
     private final SampleFiles files;
 
+    private record Place(String name, String address, String mapUrl) {
+    }
+
     /** Um evento ainda não salvo e o que falta para gerar a capa. */
     private record Draft(Event event, String subtitle, boolean cover, int index) {
     }
@@ -73,7 +107,7 @@ class EventSeeder implements LocalSeeder {
     public void seed() {
         Random random = context.random(getClass());
         LocalDateTime now = LocalDateTime.now();
-        List<Location> places = places(random);
+        List<Location> places = places();
 
         List<Draft> drafts = new ArrayList<>(List.of(
                 fixed("Churrasco da Computação", "churrasco-exemplo", places.getFirst(), now.minusDays(30), 0),
@@ -99,27 +133,18 @@ class EventSeeder implements LocalSeeder {
         participations(random, saved, now);
     }
 
-    private List<Location> places(Random random) {
+    private List<Location> places() {
         List<Location> places = new ArrayList<>();
-        places.add(place("IC-3", "Av. Albert Einstein, 1251 - Cidade Universitária, Campinas - SP",
-                "https://maps.google.com/?q=IC+Unicamp"));
-        int extra = context.amount(SeedItem.LOCATIONS) - 1;
-        for (int i = 0; i < extra; i++) {
-            String name = i < ROOMS.size() ? ROOMS.get(i) : "IC-3 · Sala " + (300 + i);
-            // Endereço e mapa são opcionais: deixa alguns sem
-            places.add(place(name,
-                    i % 7 == 6 ? null : "Rua Saturnino de Brito, " + (10 + random.nextInt(900)) + " - Campinas - SP",
-                    i % 5 == 4 ? null : "https://maps.google.com/?q=" + FakeData.slug(name)));
+        for (int i = 0; i < context.amount(SeedItem.LOCATIONS); i++) {
+            // Passando da lista, completa com salas do IC
+            Place place = i < PLACES.size() ? PLACES.get(i) : new Place("IC-3 · Sala " + (300 + i), CAMPUS, IC_MAP);
+            Location location = new Location();
+            location.setName(place.name());
+            location.setAddress(place.address());
+            location.setLocationUrl(place.mapUrl());
+            places.add(locations.save(location));
         }
         return places;
-    }
-
-    private Location place(String name, String address, String url) {
-        Location location = new Location();
-        location.setName(name);
-        location.setAddress(address);
-        location.setLocationUrl(url);
-        return locations.save(location);
     }
 
     private Draft fixed(String title, String slug, Location location, LocalDateTime start, int index) {
