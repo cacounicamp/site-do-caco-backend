@@ -14,7 +14,6 @@ public record EventSummaryDTO(
         LocalDateTime endDate,
         @Nullable LocationDTO location,
         @Nullable String coverImage,
-        Event.EventType type,
         Event.EventImportance importance,
         Event.EventStatus status
 ) {
@@ -27,7 +26,6 @@ public record EventSummaryDTO(
                 event.getEndDate(),
                 LocationDTO.fromEntity(event.getLocation()),
                 event.getCoverImage(),
-                event.getType(),
                 event.getImportance(),
                 event.getStatus()
         );

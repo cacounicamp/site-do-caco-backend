@@ -53,7 +53,6 @@ class LocationIntegrationTest {
                         .param("description", "Descrição")
                         .param("startDate", "2030-01-01T10:00:00")
                         .param("endDate", "2030-01-01T12:00:00")
-                        .param("type", "CACO")
                         .param("importance", "MINOR")
                         .param("locationId", locationId))
                 .andExpect(status().isCreated())

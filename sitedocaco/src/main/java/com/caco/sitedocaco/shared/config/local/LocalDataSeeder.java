@@ -155,9 +155,9 @@ public class LocalDataSeeder implements ApplicationRunner {
         location.setLocationUrl("https://maps.google.com/?q=IC+Unicamp");
         locations.save(location);
 
-        Event past = event("Churrasco da Computação", "churrasco-exemplo", location, now.minusDays(30), Event.EventStatus.ENDED);
-        event("Feira de projetos", "feira-exemplo", location, now.minusHours(1), Event.EventStatus.HAPPENING);
-        event("Maratona de programação", "maratona-exemplo", location, now.plusDays(14), Event.EventStatus.SCHEDULED);
+        Event past = event("Churrasco da Computação", "churrasco-exemplo", location, now.minusDays(30));
+        event("Feira de projetos", "feira-exemplo", location, now.minusHours(1));
+        event("Maratona de programação", "maratona-exemplo", location, now.plusDays(14));
 
         EventGalleryItem item = new EventGalleryItem();
         item.setEvent(past);
@@ -168,7 +168,7 @@ public class LocalDataSeeder implements ApplicationRunner {
         return past;
     }
 
-    private Event event(String title, String slug, Location location, LocalDateTime start, Event.EventStatus status) {
+    private Event event(String title, String slug, Location location, LocalDateTime start) {
         Event event = new Event();
         event.setTitle(title);
         event.setSlug(slug);
@@ -177,9 +177,7 @@ public class LocalDataSeeder implements ApplicationRunner {
         event.setEndDate(start.plusHours(4));
         event.setLocation(location);
         event.setCoverImage(image(ImageKind.EVENT_COVER, 800, 600, new Color(60, 130, 90)));
-        event.setType(Event.EventType.CACO);
         event.setImportance(Event.EventImportance.MAJOR);
-        event.setStatus(status);
         return events.save(event);
     }
 

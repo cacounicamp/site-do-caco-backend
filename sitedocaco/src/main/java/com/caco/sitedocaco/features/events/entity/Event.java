@@ -4,6 +4,7 @@ import org.jspecify.annotations.Nullable;
 import jakarta.persistence.*;
 import lombok.Data;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -22,17 +23,10 @@ public class Event {
         - `LocalDateTime endDate`
         - `Location location` (ManyToOne Nullable)
         - `String coverImage`
-        - `EventType type` (Enum: `CACO`, `IC`, `FERIADO`)
         - `EventImportance importance` (Enum: `MAJOR`, `MINOR`)
             - *Regra:* `MAJOR` = Tem página própria. `MINOR` = Só modal.
-        - `EventStatus status` (Enum: `SCHEDULED`, `HAPPENING`, `ENDED`)
+        - `EventStatus status`: calculado pelas datas, não é coluna (ver getStatus)
     */
-
-    public enum EventType {
-        CACO,
-        IC,
-        FERIADO
-    }
 
     public enum EventImportance {
         MAJOR,
@@ -57,8 +51,8 @@ public class Event {
     @Lob
     private String description;
 
-    private java.time.LocalDateTime startDate;
-    private java.time.LocalDateTime endDate;
+    private LocalDateTime startDate;
+    private LocalDateTime endDate;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "location_id")
@@ -67,18 +61,19 @@ public class Event {
     private @Nullable String coverImage;
 
     @Enumerated(EnumType.STRING)
-    private EventType type;
-
-    @Enumerated(EnumType.STRING)
     private EventImportance importance;
-
-    @Enumerated(EnumType.STRING)
-    private EventStatus status;
 
     // Adicionar relacionamento com galeria
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("id ASC")
     private List<EventGalleryItem> galleryItems = new ArrayList<>();
+
+    /** Não é guardado no banco: sai das datas de início e de término. */
+    public EventStatus getStatus() {
+        LocalDateTime now = LocalDateTime.now();
+        if (startDate.isAfter(now)) return EventStatus.SCHEDULED;
+        return endDate.isAfter(now) ? EventStatus.HAPPENING : EventStatus.ENDED;
+    }
 
     // Método helper para obter URLs das imagens da galeria
     public List<String> getGalleryImageUrls() {
