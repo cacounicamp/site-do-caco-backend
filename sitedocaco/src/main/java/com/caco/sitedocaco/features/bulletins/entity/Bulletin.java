@@ -1,4 +1,4 @@
-package com.caco.sitedocaco.features.news.entity;
+package com.caco.sitedocaco.features.bulletins.entity;
 
 import com.caco.sitedocaco.features.users.entity.User;
 import jakarta.persistence.*;
@@ -16,9 +16,9 @@ import java.util.UUID;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class News {
+public class Bulletin {
     /*
-    3. **`News`**
+    3. **`Bulletin`**
         - `UUID id`
         - `String title`
         - `String slug` (Unique, indexado)

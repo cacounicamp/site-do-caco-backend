@@ -1,4 +1,4 @@
-package com.caco.sitedocaco.features.news;
+package com.caco.sitedocaco.features.bulletins;
 
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
@@ -23,7 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @ActiveProfiles("local")
 @AutoConfigureMockMvc
-class NewsIntegrationTest {
+class BulletinIntegrationTest {
 
     private static final RequestPostProcessor EDITOR = user("editor@dac.unicamp.br").roles("EDITOR");
 
@@ -32,15 +32,15 @@ class NewsIntegrationTest {
 
     @DynamicPropertySource
     static void isolatedData(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", () -> "jdbc:sqlite:" + dir.resolve("news.db"));
+        registry.add("spring.datasource.url", () -> "jdbc:sqlite:" + dir.resolve("bulletins.db"));
         registry.add("app.storage.local.dir", () -> dir.resolve("uploads").toString());
     }
 
     @Autowired MockMvc mvc;
 
     @Test
-    void createsAndUpdatesNews() throws Exception {
-        String created = mvc.perform(multipart("/editor/news").with(EDITOR)
+    void createsAndUpdatesBulletins() throws Exception {
+        String created = mvc.perform(multipart("/editor/bulletins").with(EDITOR)
                         .param("title", "Edital")
                         .param("slug", "edital")
                         .param("summary", "Resumo")
@@ -51,11 +51,11 @@ class NewsIntegrationTest {
         String id = JsonPath.read(created, "$.id");
 
         // Campos omitidos ficam como estavam.
-        mvc.perform(multipart(HttpMethod.PUT, "/editor/news/" + id).with(EDITOR)
+        mvc.perform(multipart(HttpMethod.PUT, "/editor/bulletins/" + id).with(EDITOR)
                         .param("title", "Edital novo"))
                 .andExpect(status().isOk());
 
-        mvc.perform(get("/public/news/edital"))
+        mvc.perform(get("/public/bulletins/edital"))
                 .andExpect(jsonPath("$.title").value("Edital novo"))
                 .andExpect(jsonPath("$.content").value("Texto"));
     }

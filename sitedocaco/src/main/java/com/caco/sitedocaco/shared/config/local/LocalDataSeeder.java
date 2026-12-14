@@ -23,8 +23,8 @@ import com.caco.sitedocaco.features.home.entity.Banner;
 import com.caco.sitedocaco.features.home.entity.Warning;
 import com.caco.sitedocaco.features.home.repository.BannerRepository;
 import com.caco.sitedocaco.features.home.repository.WarningRepository;
-import com.caco.sitedocaco.features.news.entity.News;
-import com.caco.sitedocaco.features.news.repository.NewsRepository;
+import com.caco.sitedocaco.features.bulletins.entity.Bulletin;
+import com.caco.sitedocaco.features.bulletins.repository.BulletinRepository;
 import com.caco.sitedocaco.features.stickers.entity.RedemptionCode;
 import com.caco.sitedocaco.features.stickers.entity.Sticker;
 import com.caco.sitedocaco.features.stickers.entity.UserSticker;
@@ -78,7 +78,7 @@ public class LocalDataSeeder implements ApplicationRunner {
     private final FileStorage fileStorage;
     private final UserRepository users;
     private final UserProfileRepository profiles;
-    private final NewsRepository news;
+    private final BulletinRepository bulletins;
     private final EventRepository events;
     private final EventGalleryItemRepository gallery;
     private final LocationRepository locations;
@@ -103,7 +103,7 @@ public class LocalDataSeeder implements ApplicationRunner {
         if (users.count() > 0) return;
 
         Map<LocalUser, User> created = seedUsers();
-        seedNews(created.get(LocalUser.EDITOR));
+        seedBulletins(created.get(LocalUser.EDITOR));
         Event pastEvent = seedEvents();
         seedHome();
         seedExams();
@@ -131,13 +131,13 @@ public class LocalDataSeeder implements ApplicationRunner {
         return created;
     }
 
-    private void seedNews(User author) {
+    private void seedBulletins(User author) {
         String[] titles = {"Bem-vindos ao ambiente local", "Semana de recepção", "Assembleia geral"};
         for (int i = 0; i < titles.length; i++) {
-            news.save(News.builder()
+            bulletins.save(Bulletin.builder()
                     .title(titles[i])
-                    .slug("noticia-exemplo-" + (i + 1))
-                    .summary("Resumo da notícia de exemplo " + (i + 1) + ".")
+                    .slug("informe-exemplo-" + (i + 1))
+                    .summary("Resumo do informe de exemplo " + (i + 1) + ".")
                     .content("## " + titles[i] + "\n\nTexto de exemplo em **Markdown**.")
                     .author(author)
                     .publishDate(LocalDateTime.now().minusDays(i + 1))

@@ -1,12 +1,12 @@
-package com.caco.sitedocaco.features.news.controller;
+package com.caco.sitedocaco.features.bulletins.controller;
 
 import org.springframework.http.HttpStatus;
-import com.caco.sitedocaco.features.news.dto.request.CreateNewsDTO;
-import com.caco.sitedocaco.features.news.dto.request.UpdateNewsDTO;
-import com.caco.sitedocaco.features.news.dto.response.NewsDetailDTO;
-import com.caco.sitedocaco.features.news.dto.response.NewsSummaryDTO;
+import com.caco.sitedocaco.features.bulletins.dto.request.CreateBulletinDTO;
+import com.caco.sitedocaco.features.bulletins.dto.request.UpdateBulletinDTO;
+import com.caco.sitedocaco.features.bulletins.dto.response.BulletinDetailDTO;
+import com.caco.sitedocaco.features.bulletins.dto.response.BulletinSummaryDTO;
 import com.caco.sitedocaco.shared.security.ratelimit.RateLimit;
-import com.caco.sitedocaco.features.news.service.NewsService;
+import com.caco.sitedocaco.features.bulletins.service.BulletinService;
 import com.caco.sitedocaco.features.users.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -22,52 +22,52 @@ import java.net.URI;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/editor/news")
+@RequestMapping("/editor/bulletins")
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('EDITOR')")
 @RateLimit(capacity = 20, refillTokens = 20)
-public class NewsEditorController {
+public class BulletinEditorController {
 
-    private final NewsService newsService;
+    private final BulletinService bulletinService;
     private final UserService userService;
 
     @GetMapping
-    public ResponseEntity<Page<NewsSummaryDTO>> getMyNews(
+    public ResponseEntity<Page<BulletinSummaryDTO>> getMyBulletins(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
         UUID userId = userService.getCurrentUser().getId();
         PageRequest pageable = PageRequest.of(page, size, Sort.by("publishDate").descending());
-        return ResponseEntity.ok(newsService.getNewsByAuthor(userId, pageable));
+        return ResponseEntity.ok(bulletinService.getBulletinsByAuthor(userId, pageable));
     }
 
     @GetMapping("/{slug}")
-    public ResponseEntity<NewsDetailDTO> getMyNewsBySlug(@PathVariable String slug) {
+    public ResponseEntity<BulletinDetailDTO> getMyBulletinBySlug(@PathVariable String slug) {
         UUID userId = userService.getCurrentUser().getId();
-        return ResponseEntity.ok(newsService.getNewsBySlugAndAuthor(slug, userId));
+        return ResponseEntity.ok(bulletinService.getBulletinBySlugAndAuthor(slug, userId));
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<NewsDetailDTO> createNews(
-            @ModelAttribute @Valid CreateNewsDTO dto) {
+    public ResponseEntity<BulletinDetailDTO> createBulletin(
+            @ModelAttribute @Valid CreateBulletinDTO dto) {
         UUID userId = userService.getCurrentUser().getId();
-        NewsDetailDTO created = newsService.createNews(dto, userId);
-        return ResponseEntity.created(URI.create("/public/news/" + created.slug())).body(created);
+        BulletinDetailDTO created = bulletinService.createBulletin(dto, userId);
+        return ResponseEntity.created(URI.create("/public/bulletins/" + created.slug())).body(created);
     }
 
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<NewsDetailDTO> updateNews(
+    public ResponseEntity<BulletinDetailDTO> updateBulletin(
             @PathVariable UUID id,
-            @ModelAttribute UpdateNewsDTO dto) {
+            @ModelAttribute UpdateBulletinDTO dto) {
         UUID userId = userService.getCurrentUser().getId();
-        return ResponseEntity.ok(newsService.updateNews(id, dto, userId, false));
+        return ResponseEntity.ok(bulletinService.updateBulletin(id, dto, userId, false));
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public ResponseEntity<Void> deleteNews(@PathVariable UUID id) {
+    public ResponseEntity<Void> deleteBulletin(@PathVariable UUID id) {
         UUID userId = userService.getCurrentUser().getId();
-        newsService.deleteNews(id, userId, false);
+        bulletinService.deleteBulletin(id, userId, false);
         return ResponseEntity.noContent().build();
     }
 }

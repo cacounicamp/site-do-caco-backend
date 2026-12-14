@@ -62,7 +62,7 @@ token JWT aparece na barra de endereço (`?token=...`); use-o no cabeçalho `Aut
 
 ### Dados e arquivos
 
-Na primeira execução o banco é preenchido com dados de exemplo (notícias, eventos, banners, provas,
+Na primeira execução o banco é preenchido com dados de exemplo (informes, eventos, banners, provas,
 adesivos, grupos e um formulário). O código de resgate de adesivo é `TESTE1234`.
 
 O banco (SQLite) e os arquivos enviados ficam em `sitedocaco/data/`, ignorada pelo Git.
