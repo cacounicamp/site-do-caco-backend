@@ -2,9 +2,9 @@ package com.caco.sitedocaco.features.home.controller.publicapi;
 
 import com.caco.sitedocaco.features.home.dto.response.BannerDTO;
 import com.caco.sitedocaco.features.home.dto.response.DashboardDTO;
-import com.caco.sitedocaco.features.news.dto.response.NewsSummaryDTO;
+import com.caco.sitedocaco.features.bulletins.dto.response.BulletinSummaryDTO;
 import com.caco.sitedocaco.features.home.dto.response.WarningDTO;
-import com.caco.sitedocaco.features.news.service.NewsService;
+import com.caco.sitedocaco.features.bulletins.service.BulletinService;
 import com.caco.sitedocaco.shared.security.ratelimit.RateLimit;
 import com.caco.sitedocaco.features.home.service.BannerService;
 import com.caco.sitedocaco.features.home.service.WarningService;
@@ -24,7 +24,7 @@ public class HomeController {
 
     private final BannerService bannerService;
     private final WarningService warningService;
-    private final NewsService newsService;
+    private final BulletinService bulletinService;
 
     @GetMapping
     public ResponseEntity<DashboardDTO> getHomeDashboard() {
@@ -34,14 +34,14 @@ public class HomeController {
         // 2. Busca avisos urgentes (que não expiraram)
         List<WarningDTO> warnings = warningService.getActiveWarnings();
 
-        // 3. Busca apenas as 3 últimas notícias para a capa
-        List<NewsSummaryDTO> latestNews = newsService.getLatestNews(3);
+        // 3. Busca apenas os 3 últimos informes para a capa
+        List<BulletinSummaryDTO> latestBulletins = bulletinService.getLatestBulletins(3);
 
         // 4. Monta o objeto de resposta agregado
         DashboardDTO dashboard = new DashboardDTO(
                 banners,
                 warnings,
-                latestNews
+                latestBulletins
         );
 
         return ResponseEntity.ok(dashboard);

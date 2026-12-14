@@ -62,8 +62,26 @@ token JWT aparece na barra de endereço (`?token=...`); use-o no cabeçalho `Aut
 
 ### Dados e arquivos
 
-Na primeira execução o banco é preenchido com dados de exemplo (notícias, eventos, banners, provas,
-adesivos, grupos e um formulário). O código de resgate de adesivo é `TESTE1234`.
+Na primeira execução o banco é preenchido com dados de exemplo (informes, eventos com galeria, banners,
+provas em PDF, adesivos, grupos, formulários respondidos e uma comunidade fictícia), com imagens geradas na
+hora. O código de resgate de adesivo é `TESTE1234`.
+
+`app.local.seed.size`, em `application-local.properties`, escolhe quanto gerar:
+
+| Tamanho | Usuários | Informes | Eventos | Provas | Para quê |
+|---|---|---|---|---|---|
+| `minimal` | 4 | 3 | 3 | 4 | só o essencial (é o que os testes usam) |
+| `small` | 40 | 12 | 20 | 60 | subir rápido |
+| `medium` (padrão) | 400 | 120 | 150 | 900 | listas com várias páginas |
+| `large` | 3000 | 1000 | 1200 | 8000 | procurar problema de desempenho |
+
+Para uma execução só, sem editar o arquivo (lembre de apagar `data/` antes):
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.arguments=--app.local.seed.size=large
+```
+
+Cada quantidade também pode ser ajustada sozinha, como em `app.local.seed.amounts.events=500`.
 
 O banco (SQLite) e os arquivos enviados ficam em `sitedocaco/data/`, ignorada pelo Git.
 Quem guarda os arquivos é escolhido por `app.storage.provider`: `local` (padrão no perfil `local`) ou
@@ -71,9 +89,9 @@ Quem guarda os arquivos é escolhido por `app.storage.provider`: `local` (padrã
 
 **Para recomeçar do zero**, pare a aplicação, apague essa pasta e rode de novo.
 
-Se você criar uma funcionalidade nova, acrescente um exemplo dela em
-`shared/config/local/LocalDataSeeder.java`. Se uma mudança de entidade deixar o banco local inconsistente,
-apague a pasta `data/`.
+Cada funcionalidade cria os próprios exemplos, num `LocalSeeder` em `features/<nome>/seed/`. Para uma
+funcionalidade nova, se quiser dados de exemplo, crie o dela ali; não é preciso registrá-lo em lugar nenhum.
+Se uma mudança de entidade deixar o banco local inconsistente, apague a pasta `data/`.
 
 Os locais dos eventos são cadastrados em `/api/admin/locations` e o evento os referencia por `locationId`.
 Em um banco de produção anterior a essa mudança, rode `sitedocaco/scripts/migrar-locais.sql` uma vez.
