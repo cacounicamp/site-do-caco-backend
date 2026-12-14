@@ -1,4 +1,4 @@
-package com.caco.sitedocaco.shared.config.local;
+package com.caco.sitedocaco.shared.config.local.seed;
 
 /**
  * Dados de exemplo de uma funcionalidade, para o ambiente local. Cada uma tem o seu em

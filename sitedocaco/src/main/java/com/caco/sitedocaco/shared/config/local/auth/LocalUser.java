@@ -1,4 +1,4 @@
-package com.caco.sitedocaco.shared.config.local;
+package com.caco.sitedocaco.shared.config.local.auth;
 
 import com.caco.sitedocaco.shared.entity.Role;
 

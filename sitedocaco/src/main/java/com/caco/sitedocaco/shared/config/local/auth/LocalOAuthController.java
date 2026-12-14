@@ -1,4 +1,4 @@
-package com.caco.sitedocaco.shared.config.local;
+package com.caco.sitedocaco.shared.config.local.auth;
 
 import io.swagger.v3.oas.annotations.Hidden;
 import org.springframework.context.annotation.Profile;

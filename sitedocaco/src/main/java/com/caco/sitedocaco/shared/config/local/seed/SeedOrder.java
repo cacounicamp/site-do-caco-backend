@@ -1,4 +1,4 @@
-package com.caco.sitedocaco.shared.config.local;
+package com.caco.sitedocaco.shared.config.local.seed;
 
 /** Ordem dos {@link LocalSeeder}, para usar em {@code @Order}: quem usa dados de outro roda depois dele. */
 public final class SeedOrder {

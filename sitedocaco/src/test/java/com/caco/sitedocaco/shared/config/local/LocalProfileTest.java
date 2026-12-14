@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.shared.config.local;
 
+import com.caco.sitedocaco.features.bulletins.repository.BulletinRepository;
 import com.caco.sitedocaco.features.home.repository.BannerRepository;
 import com.caco.sitedocaco.features.users.repository.UserRepository;
 import org.junit.jupiter.api.Test;
@@ -18,7 +19,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Garante que o ambiente de desenvolvimento sobe do zero: se uma entidade mudar e o seed quebrar, falha aqui. */
+/**
+ * Garante que o ambiente de desenvolvimento sobe do zero: se uma entidade mudar e o seed quebrar, falha aqui.
+ * Os outros testes usam o tamanho {@code minimal}; este roda os geradores de verdade.
+ */
 @SpringBootTest
 @ActiveProfiles("local")
 @AutoConfigureMockMvc
@@ -31,21 +35,25 @@ class LocalProfileTest {
     static void isolatedData(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", () -> "jdbc:sqlite:" + dir.resolve("local.db"));
         registry.add("app.storage.local.dir", () -> dir.resolve("uploads").toString());
+        registry.add("app.local.seed.size", () -> "small");
+        registry.add("app.local.seed.amounts.bulletins", () -> 5);
     }
 
     @Autowired MockMvc mvc;
     @Autowired UserRepository users;
     @Autowired BannerRepository banners;
+    @Autowired BulletinRepository bulletins;
 
     @Test
     void startsSeededAndServesPublicPages() throws Exception {
-        assertThat(users.count()).isEqualTo(LocalUser.values().length);
+        assertThat(users.count()).isEqualTo(40); // o padrão de "small"
+        assertThat(bulletins.count()).isEqualTo(5); // sobreposto acima
 
         for (String path : new String[]{
                 "/public/home", "/public/bulletins", "/public/bulletins/informe-exemplo-1",
                 "/public/events/upcoming", "/public/events/past", "/public/events/slug/churrasco-exemplo",
                 "/public/exams", "/public/exams/subjects", "/public/exams/professors", "/public/exams/types",
-                "/public/stickers", "/public/forms/formulario-exemplo", "/v3/api-docs"}) {
+                "/public/stickers", "/public/forms/formulario-exemplo", "/public/forms/sugestoes", "/v3/api-docs"}) {
             mvc.perform(get(path)).andExpect(status().isOk());
         }
 

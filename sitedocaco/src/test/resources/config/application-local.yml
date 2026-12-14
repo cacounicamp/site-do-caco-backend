@@ -1,0 +1,6 @@
+# Somado ao application-local.properties principal. Os testes contam com os dados fixos e sobem rápido.
+# É .yml porque o .gitignore ignora *.properties.
+app:
+  local:
+    seed:
+      size: minimal
