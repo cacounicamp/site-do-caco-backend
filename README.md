@@ -71,9 +71,9 @@ Quem guarda os arquivos é escolhido por `app.storage.provider`: `local` (padrã
 
 **Para recomeçar do zero**, pare a aplicação, apague essa pasta e rode de novo.
 
-Se você criar uma funcionalidade nova, acrescente um exemplo dela em
-`shared/config/local/LocalDataSeeder.java`. Se uma mudança de entidade deixar o banco local inconsistente,
-apague a pasta `data/`.
+Cada funcionalidade cria os próprios exemplos, num `LocalSeeder` em `features/<nome>/seed/`. Para uma
+funcionalidade nova, se quiser dados de exemplo, crie o dela ali; não é preciso registrá-lo em lugar nenhum.
+Se uma mudança de entidade deixar o banco local inconsistente, apague a pasta `data/`.
 
 Os locais dos eventos são cadastrados em `/api/admin/locations` e o evento os referencia por `locationId`.
 Em um banco de produção anterior a essa mudança, rode `sitedocaco/scripts/migrar-locais.sql` uma vez.

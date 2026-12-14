@@ -2,8 +2,8 @@ package com.caco.sitedocaco.shared.config.local;
 
 import com.caco.sitedocaco.shared.entity.Role;
 
-/** Usuários de teste criados pelo {@link LocalDataSeeder} e oferecidos na tela de login local. */
-enum LocalUser {
+/** Usuários de teste criados no banco local e oferecidos na tela de login local. */
+public enum LocalUser {
     SUPER_ADMIN("superadmin", "Super admin", Role.SUPER_ADMIN),
     ADMIN("admin", "Admin", Role.ADMIN),
     EDITOR("editor", "Editor", Role.EDITOR),
@@ -17,6 +17,18 @@ enum LocalUser {
         this.alias = alias;
         this.label = label;
         this.role = role;
+    }
+
+    public String email() {
+        return email(alias);
+    }
+
+    public String label() {
+        return label;
+    }
+
+    public Role role() {
+        return role;
     }
 
     static String email(String alias) {
