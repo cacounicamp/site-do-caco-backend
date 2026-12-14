@@ -11,6 +11,7 @@ import com.caco.sitedocaco.features.exams.entity.ExamType;
 import com.caco.sitedocaco.features.exams.entity.Professor;
 import com.caco.sitedocaco.features.exams.entity.Subject;
 import com.caco.sitedocaco.features.exams.repository.ExamRepository;
+import com.caco.sitedocaco.features.exams.repository.ExamTypeRepository;
 import com.caco.sitedocaco.features.exams.repository.ProfessorRepository;
 import com.caco.sitedocaco.features.exams.repository.SubjectRepository;
 import com.caco.sitedocaco.features.forms.entity.*;
@@ -60,6 +61,8 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -84,6 +87,7 @@ public class LocalDataSeeder implements ApplicationRunner {
     private final SubjectRepository subjects;
     private final ProfessorRepository professors;
     private final ExamRepository exams;
+    private final ExamTypeRepository examTypes;
     private final StickerRepository stickers;
     private final UserStickerRepository userStickers;
     private final RedemptionCodeRepository redemptionCodes;
@@ -135,7 +139,6 @@ public class LocalDataSeeder implements ApplicationRunner {
                     .slug("noticia-exemplo-" + (i + 1))
                     .summary("Resumo da notícia de exemplo " + (i + 1) + ".")
                     .content("## " + titles[i] + "\n\nTexto de exemplo em **Markdown**.")
-                    .coverImage(image(ImageKind.NEWS_COVER, 600, 400, new Color(40, 90, 160)))
                     .author(author)
                     .publishDate(LocalDateTime.now().minusDays(i + 1))
                     .build());
@@ -151,9 +154,9 @@ public class LocalDataSeeder implements ApplicationRunner {
         location.setLocationUrl("https://maps.google.com/?q=IC+Unicamp");
         locations.save(location);
 
-        Event past = event("Churrasco da Computação", "churrasco-exemplo", location, now.minusDays(30), Event.EventStatus.ENDED);
-        event("Feira de projetos", "feira-exemplo", location, now.minusHours(1), Event.EventStatus.HAPPENING);
-        event("Maratona de programação", "maratona-exemplo", location, now.plusDays(14), Event.EventStatus.SCHEDULED);
+        Event past = event("Churrasco da Computação", "churrasco-exemplo", location, now.minusDays(30));
+        event("Feira de projetos", "feira-exemplo", location, now.minusHours(1));
+        event("Maratona de programação", "maratona-exemplo", location, now.plusDays(14));
 
         EventGalleryItem item = new EventGalleryItem();
         item.setEvent(past);
@@ -164,7 +167,7 @@ public class LocalDataSeeder implements ApplicationRunner {
         return past;
     }
 
-    private Event event(String title, String slug, Location location, LocalDateTime start, Event.EventStatus status) {
+    private Event event(String title, String slug, Location location, LocalDateTime start) {
         Event event = new Event();
         event.setTitle(title);
         event.setSlug(slug);
@@ -173,9 +176,7 @@ public class LocalDataSeeder implements ApplicationRunner {
         event.setEndDate(start.plusHours(4));
         event.setLocation(location);
         event.setCoverImage(image(ImageKind.EVENT_COVER, 800, 600, new Color(60, 130, 90)));
-        event.setType(Event.EventType.CACO);
         event.setImportance(Event.EventImportance.MAJOR);
-        event.setStatus(status);
         return events.save(event);
     }
 
@@ -204,6 +205,15 @@ public class LocalDataSeeder implements ApplicationRunner {
         professor.setName("Professor Exemplo");
         professors.save(professor);
 
+        String[] names = {"P1", "P2", "P3", "Exame", "Testinho", "Sub", "Outros"};
+        List<ExamType> types = new ArrayList<>();
+        for (int i = 0; i < names.length; i++) {
+            ExamType type = new ExamType();
+            type.setName(names[i]);
+            type.setDisplayOrder(i + 1);
+            types.add(examTypes.save(type));
+        }
+
         String pdfUrl = store(DocumentKind.EXAM_PDF, pdf(), "prova.pdf", "application/pdf");
         String[][] list = {{"MC102", "Algoritmos e Programação de Computadores"}, {"MC202", "Estruturas de Dados"}};
         for (String[] data : list) {
@@ -212,7 +222,7 @@ public class LocalDataSeeder implements ApplicationRunner {
             subject.setName(data[1]);
             subject = subjects.save(subject);
 
-            for (ExamType type : new ExamType[]{ExamType.P1, ExamType.P2}) {
+            for (ExamType type : types.subList(0, 2)) {
                 Exam exam = new Exam();
                 exam.setSubject(subject);
                 exam.setProfessor(professor);

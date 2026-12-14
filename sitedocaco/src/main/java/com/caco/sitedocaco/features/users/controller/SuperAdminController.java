@@ -42,6 +42,19 @@ public class SuperAdminController {
     }
 
     /**
+     * Busca usuários por trecho do nome ou do e-mail (paginado, ordenado por nome).
+     * GET /api/super-admin/users/search?q=maria&page=0&size=20
+     */
+    @GetMapping("/search")
+    public ResponseEntity<Page<UserResponseDTO>> searchUsers(
+            @RequestParam String q,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
+    ) {
+        return ResponseEntity.ok(userService.searchUsers(q, PageRequest.of(page, size)));
+    }
+
+    /**
      * Retorna os detalhes completos de um usuário pelo ID.
      * GET /api/super-admin/users/{userId}
      */

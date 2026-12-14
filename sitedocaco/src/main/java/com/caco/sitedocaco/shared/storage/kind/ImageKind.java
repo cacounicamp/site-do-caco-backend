@@ -12,7 +12,6 @@ public enum ImageKind implements FileKind {
 
     PROFILE_AVATAR("profile-avatar", AspectRatio.SQUARE, 1024, 1024, 2L  * 1024 * 1024),
     EVENT_COVER   ("event-cover",    AspectRatio.R_4_3,  1200, 900,  8L  * 1024 * 1024),
-    NEWS_COVER    ("news-cover",     AspectRatio.R_3_2,  2400, 1600, 5L  * 1024 * 1024),
     BANNER        ("banner",         AspectRatio.R_21_9, 1920, 822,  8L  * 1024 * 1024),
     STICKER       ("sticker",        AspectRatio.SQUARE, 4000, 4000, 10L * 1024 * 1024),
     GALLERY_ITEM  ("gallery-item",   null,               4000, 4000, 10L * 1024 * 1024),

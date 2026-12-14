@@ -27,9 +27,6 @@ public record CreateEventDTO(
         UUID locationId,
         MultipartFile coverImage,
 
-        @NotNull(message = "O tipo é obrigatório")
-        Event.EventType type,
-
         @NotNull(message = "A importância é obrigatória")
         Event.EventImportance importance
 ) {}

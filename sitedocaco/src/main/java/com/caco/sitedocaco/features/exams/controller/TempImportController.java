@@ -2,7 +2,7 @@ package com.caco.sitedocaco.features.exams.controller;
 
 import com.caco.sitedocaco.features.exams.dto.request.CreateExamDTO;
 import com.caco.sitedocaco.features.exams.dto.request.ImportPayloadDTO;
-import com.caco.sitedocaco.features.exams.entity.ExamType;
+import com.caco.sitedocaco.features.exams.service.ExamTypeService;
 import com.caco.sitedocaco.features.exams.entity.Professor;
 import com.caco.sitedocaco.features.exams.repository.ProfessorRepository;
 import com.caco.sitedocaco.features.exams.service.ExamService;
@@ -27,6 +27,7 @@ public class TempImportController {
     private final SubjectService subjectService;
     private final ProfessorRepository professorRepository; // Usamos repo para ter a entidade salva
     private final ExamService examService;
+    private final ExamTypeService examTypeService;
 
     @PostMapping
     public ResponseEntity<String> importData(@RequestBody ImportPayloadDTO data) {
@@ -64,7 +65,7 @@ public class TempImportController {
                         eDto.subjectCode(),
                         professorNoBanco != null ? professorNoBanco.getId() : null,
                         eDto.year(),
-                        ExamType.valueOf(eDto.type()),
+                        examTypeService.getTypeByName(eDto.type()).getId(),
                         eDto.fileUrl()
                 );
 

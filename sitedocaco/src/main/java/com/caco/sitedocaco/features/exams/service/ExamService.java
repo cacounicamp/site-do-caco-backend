@@ -2,6 +2,7 @@ package com.caco.sitedocaco.features.exams.service;
 
 import com.caco.sitedocaco.features.exams.dto.request.CreateExamDTO;
 import com.caco.sitedocaco.features.exams.dto.request.UpdateExamDTO;
+import com.caco.sitedocaco.features.exams.dto.response.ExamTypeDTO;
 import com.caco.sitedocaco.features.exams.dto.response.ExamWithoutSubjectDTO;
 import com.caco.sitedocaco.features.exams.entity.Exam;
 import com.caco.sitedocaco.features.exams.entity.Professor;
@@ -24,6 +25,7 @@ public class ExamService {
     private final ExamRepository examRepository;
     private final SubjectService subjectService;
     private final ProfessorService professorService;
+    private final ExamTypeService examTypeService;
 
     @Transactional
     public Exam createExam(CreateExamDTO dto) {
@@ -32,7 +34,7 @@ public class ExamService {
         Exam exam = new Exam();
         exam.setSubject(subject);
         exam.setYear(dto.year());
-        exam.setType(dto.type());
+        exam.setType(examTypeService.getType(dto.typeId()));
         exam.setFileUrl(dto.fileUrl());
 
         if (dto.professorId() != null) {
@@ -54,9 +56,9 @@ public class ExamService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Exam> getAllExams(Integer year, UUID professorId, String subjectCode, Pageable pageable) {
+    public Page<Exam> getAllExams(Integer year, UUID professorId, UUID typeId, String subjectCode, Pageable pageable) {
         String normalizedSubjectCode = subjectCode == null ? null : subjectCode.trim().toUpperCase();
-        return examRepository.findAllWithFilters(year, professorId, normalizedSubjectCode, pageable);
+        return examRepository.findAllWithFilters(year, professorId, typeId, normalizedSubjectCode, pageable);
     }
 
     @Transactional(readOnly = true)
@@ -73,7 +75,7 @@ public class ExamService {
                 .map(exam -> new ExamWithoutSubjectDTO(
                         exam.getId(),
                         exam.getYear(),
-                        exam.getType(),
+                        ExamTypeDTO.fromEntity(exam.getType()),
                         exam.getFileUrl()
                 ))
                 .toList();
@@ -86,7 +88,7 @@ public class ExamService {
                 .map(exam -> new ExamWithoutSubjectDTO(
                         exam.getId(),
                         exam.getYear(),
-                        exam.getType(),
+                        ExamTypeDTO.fromEntity(exam.getType()),
                         exam.getFileUrl()
                 ));
     }
@@ -111,8 +113,8 @@ public class ExamService {
             exam.setYear(dto.year());
         }
 
-        if (dto.type() != null) {
-            exam.setType(dto.type());
+        if (dto.typeId() != null) {
+            exam.setType(examTypeService.getType(dto.typeId()));
         }
 
         if (dto.fileUrl() != null) {
@@ -134,7 +136,7 @@ public class ExamService {
                 .map(exam -> new ExamWithoutSubjectDTO(
                         exam.getId(),
                         exam.getYear(),
-                        exam.getType(),
+                        ExamTypeDTO.fromEntity(exam.getType()),
                         exam.getFileUrl()
                 ))
                 .toList();

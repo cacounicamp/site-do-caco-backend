@@ -24,7 +24,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -202,9 +201,7 @@ public class EventService {
             coverImageUrl = fileStorage.store(UploadRequest.of(dto.coverImage(), ImageKind.EVENT_COVER)).url();
 
         event.setCoverImage(coverImageUrl);
-        event.setType(dto.type());
         event.setImportance(dto.importance());
-        event.setStatus(Event.EventStatus.SCHEDULED);
 
         return eventRepository.save(event);
     }
@@ -231,9 +228,7 @@ public class EventService {
             fileStorage.delete(event.getCoverImage()); // Deletes old before setting new.
             event.setCoverImage(coverImageUrl);
         }
-        if (dto.type() != null) event.setType(dto.type());
         if (dto.importance() != null) event.setImportance(dto.importance());
-        if (dto.status() != null) event.setStatus(dto.status());
 
 
         return eventRepository.save(event);
@@ -326,31 +321,6 @@ public class EventService {
     private void validateEventDates(LocalDateTime startDate, LocalDateTime endDate) {
         if (endDate.isBefore(startDate)) {
             throw new BusinessRuleException("A data de término deve ser após a data de início");
-        }
-    }
-
-    @Scheduled(cron = "0 0 * * * *") // Executa todo início de hora
-    @Transactional
-    public void updateEventStatuses() {
-        LocalDateTime now = LocalDateTime.now();
-
-        List<Event> allEvents = eventRepository.findAll();
-        for (Event event : allEvents) {
-            Event.EventStatus newStatus = calculateEventStatus(event, now);
-            if (event.getStatus() != newStatus) {
-                event.setStatus(newStatus);
-                eventRepository.save(event);
-            }
-        }
-    }
-
-    private Event.EventStatus calculateEventStatus(Event event, LocalDateTime now) {
-        if (event.getStartDate().isAfter(now)) {
-            return Event.EventStatus.SCHEDULED;
-        } else if (event.getEndDate().isAfter(now)) {
-            return Event.EventStatus.HAPPENING;
-        } else {
-            return Event.EventStatus.ENDED;
         }
     }
 

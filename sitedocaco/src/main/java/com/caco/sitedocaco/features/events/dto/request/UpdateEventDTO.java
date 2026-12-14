@@ -19,7 +19,5 @@ public record UpdateEventDTO(
         Boolean removeLocation,
         MultipartFile coverImage,
         Boolean removeCoverImage,
-        Event.EventType type,
-        Event.EventImportance importance,
-        Event.EventStatus status
+        Event.EventImportance importance
 ) {}

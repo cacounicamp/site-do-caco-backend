@@ -6,9 +6,11 @@ import com.caco.sitedocaco.shared.exception.BusinessRuleException;
 import com.caco.sitedocaco.shared.exception.ResourceNotFoundException;
 import com.caco.sitedocaco.features.exams.repository.ExamRepository;
 import com.caco.sitedocaco.features.exams.repository.SubjectRepository;
+import com.caco.sitedocaco.shared.util.SearchText;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,6 +44,18 @@ public class SubjectService {
     @Transactional(readOnly = true)
     public Page<Subject> getAllSubjects(Pageable pageable) {
         return subjectRepository.findAll(pageable);
+    }
+
+    /** Busca por trecho do código ou do nome, sem diferenciar acentos nem maiúsculas. */
+    @Transactional(readOnly = true)
+    public List<Subject> searchSubjects(String query) {
+        String term = SearchText.normalize(query);
+        if (term.isEmpty()) return List.of();
+
+        return subjectRepository.findAll(Sort.by("subjectCode")).stream()
+                .filter(subject -> SearchText.normalize(subject.getSubjectCode()).contains(term)
+                        || SearchText.normalize(subject.getName()).contains(term))
+                .toList();
     }
 
     @Transactional(readOnly = true)

@@ -1,3 +1,4 @@
 
 sitedocaco/src/main/resources/application.properties
 *.properties
+/data/

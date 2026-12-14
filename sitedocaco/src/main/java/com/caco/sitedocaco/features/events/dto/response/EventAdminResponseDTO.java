@@ -15,7 +15,6 @@ public record EventAdminResponseDTO(
         LocalDateTime endDate,
         @Nullable LocationDTO location,
         @Nullable String coverImage,
-        Event.EventType type,
         Event.EventImportance importance,
         Event.EventStatus status,
         List<EventGalleryItemDTO> gallery,

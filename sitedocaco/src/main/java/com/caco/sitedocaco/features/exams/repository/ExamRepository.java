@@ -20,7 +20,7 @@ import java.util.UUID;
 public interface ExamRepository extends JpaRepository<Exam, UUID> {
     List<Exam> findBySubjectSubjectCode(String subjectCode);
     List<Exam> findByYear(Integer year);
-    List<Exam> findByType(ExamType type);
+    boolean existsByType(ExamType type);
     List<Exam> findBySubject(Subject subject);
     Page<Exam> findBySubject(Subject subject, Pageable pageable);
 
@@ -29,11 +29,13 @@ public interface ExamRepository extends JpaRepository<Exam, UUID> {
             FROM Exam e
             WHERE (:year IS NULL OR e.year = :year)
               AND (:professorId IS NULL OR e.professor.id = :professorId)
+              AND (:typeId IS NULL OR e.type.id = :typeId)
               AND (:subjectCode IS NULL OR UPPER(e.subject.subjectCode) = UPPER(:subjectCode))
             """)
     Page<Exam> findAllWithFilters(
             @Param("year") Integer year,
             @Param("professorId") UUID professorId,
+            @Param("typeId") UUID typeId,
             @Param("subjectCode") String subjectCode,
             Pageable pageable
     );

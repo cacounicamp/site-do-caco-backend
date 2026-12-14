@@ -1,5 +1,9 @@
 package com.caco.sitedocaco.features.users.service;
 
+import com.caco.sitedocaco.shared.util.SearchText;
+import org.springframework.data.domain.PageImpl;
+import java.util.Comparator;
+import java.util.List;
 import com.caco.sitedocaco.features.users.dto.request.UpdateProfileDTO;
 import com.caco.sitedocaco.features.users.dto.response.UserResponseDTO;
 import com.caco.sitedocaco.features.users.entity.User;
@@ -114,6 +118,28 @@ public class UserService {
     public Page<UserResponseDTO> listAllUsers(Pageable pageable) {
         return userRepository.findAll(pageable)
                 .map(UserResponseDTO::fromEntity);
+    }
+
+    /**
+     * Busca por trecho do nome ou do e-mail, sem diferenciar acentos nem maiúsculas (apenas Super Admin).
+     * Termo em branco não encontra ninguém. Ordena por nome.
+     */
+    @Transactional(readOnly = true)
+    public Page<UserResponseDTO> searchUsers(String query, Pageable pageable) {
+        String term = SearchText.normalize(query);
+        List<User> matches = term.isEmpty() ? List.of() : userRepository.findAll().stream()
+                .filter(user -> SearchText.normalize(user.getUsername()).contains(term)
+                        || SearchText.normalize(user.getEmail()).contains(term))
+                .sorted(Comparator.comparing((User user) -> SearchText.normalize(user.getUsername()))
+                        .thenComparing(User::getEmail))
+                .toList();
+
+        List<UserResponseDTO> page = matches.stream()
+                .skip(pageable.getOffset())
+                .limit(pageable.getPageSize())
+                .map(UserResponseDTO::fromEntity)
+                .toList();
+        return new PageImpl<>(page, pageable, matches.size());
     }
 
     /**
