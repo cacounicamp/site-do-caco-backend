@@ -5,7 +5,7 @@ public enum AspectRatio {
     SQUARE(1, 1),
     R_4_3(4, 3),
     R_3_2(3, 2),
-    R_21_9(21, 9);
+    R_16_9(16, 9);
 
     private final int width;
     private final int height;

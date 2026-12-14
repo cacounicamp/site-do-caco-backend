@@ -66,7 +66,7 @@ class HomeSeeder implements LocalSeeder {
             String call = i < BANNERS.length ? BANNERS[i][1] : "Chamada de exemplo";
             Banner banner = new Banner();
             banner.setTitle(title);
-            banner.setImageUrl(files.cover(ImageKind.BANNER, 1260, 540,
+            banner.setImageUrl(files.cover(ImageKind.BANNER, 1280, 720,
                     context.isMinimal() ? null : call, context.isMinimal() ? null : "CACo · exemplo", 5000 + i));
             banner.setTargetLink(i % 3 == 1 ? "https://www.dac.unicamp.br/" : "https://www.ic.unicamp.br/");
             banner.setDisplayOrder(i + 1);

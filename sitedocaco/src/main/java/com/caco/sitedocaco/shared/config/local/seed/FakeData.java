@@ -10,7 +10,7 @@ public final class FakeData {
 
     private static final List<String> FIRST_NAMES = List.of(
             "Ana", "Beatriz", "Bruno", "Caio", "Camila", "Carolina", "Davi", "Eduarda", "Enzo", "Fernanda",
-            "Gabriel", "Giovana", "Guilherme", "Helena", "Heitor", "Isabela", "João", "Júlia", "Kaique", "Larissa",
+            "Gabi", "Giovana", "Guilherme", "Helena", "Heitor", "Isabela", "João", "Júlia", "Kaique", "Larissa",
             "Laura", "Leonardo", "Letícia", "Lucas", "Luiza", "Marcos", "Mariana", "Mateus", "Natália", "Nicolas",
             "Otávio", "Paula", "Pedro", "Rafaela", "Renato", "Sofia", "Tainá", "Thiago", "Valentina", "Vinícius",
             "Yasmin", "Ian", "Noah", "Ariel", "Dominique", "Alex", "Luan", "Íris", "Cecília", "André");
@@ -18,7 +18,7 @@ public final class FakeData {
     private static final List<String> LAST_NAMES = List.of(
             "Almeida", "Alves", "Araújo", "Barbosa", "Barros", "Batista", "Borges", "Campos", "Cardoso", "Carvalho",
             "Castro", "Cavalcanti", "Correia", "Costa", "Cunha", "Dias", "Duarte", "Farias", "Fernandes", "Ferreira",
-            "Freitas", "Gomes", "Gonçalves", "Lima", "Lopes", "Machado", "Marques", "Martins", "Melo", "Mendes",
+            "Freitas", "Gomes", "Gonçalves", "Grabalos", "Lima", "Lopes", "Machado", "Marques", "Martins", "Melo", "Mendes",
             "Miranda", "Monteiro", "Moraes", "Moreira", "Nascimento", "Nogueira", "Oliveira", "Pereira", "Pinto",
             "Ramos", "Rezende", "Ribeiro", "Rocha", "Sales", "Santana", "Silva", "Souza", "Teixeira", "Vasconcelos",
             "Vieira", "Nakamura", "Sato", "Yamamoto", "Bianchi", "Schmidt", "Kowalski");
