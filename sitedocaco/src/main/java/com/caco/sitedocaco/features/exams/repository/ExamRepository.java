@@ -30,7 +30,7 @@ public interface ExamRepository extends JpaRepository<Exam, UUID> {
             WHERE (:year IS NULL OR e.year = :year)
               AND (:professorId IS NULL OR e.professor.id = :professorId)
               AND (:typeId IS NULL OR e.type.id = :typeId)
-              AND (:subjectCode IS NULL OR UPPER(e.subject.subjectCode) = UPPER(:subjectCode))
+              AND (:subjectCode IS NULL OR UPPER(e.subject.subjectCode) = :subjectCode)
             """)
     Page<Exam> findAllWithFilters(
             @Param("year") Integer year,
