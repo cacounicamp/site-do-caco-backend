@@ -13,7 +13,7 @@ import java.util.UUID;
 
 @Entity
 @Data
-@Table
+@Table(name = "users") // "user" é palavra reservada no PostgreSQL
 public class User {
     /*
     * 1. **`User`**
