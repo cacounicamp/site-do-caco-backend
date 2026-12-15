@@ -2,6 +2,7 @@ package com.caco.sitedocaco.features.events.entity;
 
 import org.jspecify.annotations.Nullable;
 import jakarta.persistence.*;
+import org.hibernate.Length;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -48,7 +49,7 @@ public class Event {
     @Column(unique = true, nullable = false)
     private String slug;
 
-    @Lob
+    @Column(length = Length.LONG32) // longtext no MySQL e text no PostgreSQL; com @Lob virava oid
     private String description;
 
     private LocalDateTime startDate;

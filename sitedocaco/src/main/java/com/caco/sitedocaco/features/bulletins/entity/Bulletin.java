@@ -2,6 +2,7 @@ package com.caco.sitedocaco.features.bulletins.entity;
 
 import com.caco.sitedocaco.features.users.entity.User;
 import jakarta.persistence.*;
+import org.hibernate.Length;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -41,7 +42,7 @@ public class Bulletin {
     @Column(length = 255)
     private String summary;
 
-    @Lob
+    @Column(length = Length.LONG32) // longtext no MySQL e text no PostgreSQL; com @Lob virava oid
     private String content;
 
     @ManyToOne
