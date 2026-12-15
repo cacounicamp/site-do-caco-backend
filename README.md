@@ -94,10 +94,9 @@ funcionalidade nova, se quiser dados de exemplo, crie o dela ali; não é precis
 Se uma mudança de entidade deixar o banco local inconsistente, apague a pasta `data/`.
 
 Os locais dos eventos são cadastrados em `/api/admin/locations` e o evento os referencia por `locationId`.
-Em um banco de produção anterior a essa mudança, rode `sitedocaco/scripts/migrar-locais.sql` uma vez.
 
 Os tipos de prova (P1, Exame, Testinho...) são cadastrados em `/api/admin/exam-types`, e a prova os referencia por
-`typeId`. Em um banco de produção anterior a essa mudança, rode `sitedocaco/scripts/migrar-tipos-de-prova.sql` uma vez.
+`typeId`.
 
 ### Testes
 
@@ -117,8 +116,20 @@ resto para o frontend). O login segue a mesma regra:
 | Volta para o front | `/auth/callback?token=...` |
 
 Em produção, o URI de redirecionamento autorizado no Google Console deve ser
-`https://<domínio>/api/login/oauth2/code/google`. Use `application.properties.example` como referência da
-configuração de produção e nunca coloque segredos no repositório.
+`https://<domínio>/api/login/oauth2/code/google`.
+
+## Produção
+
+Fora do perfil `local`, a aplicação usa **PostgreSQL** e lê a configuração de variáveis de ambiente ou de um
+arquivo `.env` na pasta `sitedocaco/`. Use `sitedocaco/.env.example` como modelo (URL do banco, usuário e senha,
+credenciais do Google, segredo do JWT, chave do imgbb e URL do frontend) e nunca coloque segredos no repositório.
+Se `JWT_EXPIRATION` e `STORAGE_PROVIDER` não forem definidos, valem 7 dias e `imgbb`.
+
+As tabelas são criadas e atualizadas pelo Hibernate (`ddl-auto=update`); não há Flyway. Mudanças que o Hibernate
+não faz sozinho, como renomear tabela ou coluna, ficam em scripts SQL em `sitedocaco/scripts/`, para rodar
+uma vez, com a aplicação parada.
+
+Para gerar a imagem de container: `podman build -t sitedocaco -f sitedocaco/Containerfile sitedocaco`.
 
 ## Contribuições do projeto
 
