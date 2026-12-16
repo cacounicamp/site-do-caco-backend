@@ -1,6 +1,6 @@
 package com.caco.sitedocaco.infrastructure.storage.local;
 
-import com.caco.sitedocaco.shared.storage.FileStorage;
+import com.caco.sitedocaco.shared.storage.AbstractFileStorage;
 import com.caco.sitedocaco.shared.storage.StorageException;
 import com.caco.sitedocaco.shared.storage.StoredFile;
 import com.caco.sitedocaco.shared.storage.UploadRequest;
@@ -17,7 +17,7 @@ import java.util.UUID;
 /** Guarda os arquivos em disco. Selecionado por {@code app.storage.provider=local}; são servidos em {@code /public/files/**}. */
 @Service
 @ConditionalOnProperty(name = "app.storage.provider", havingValue = "local")
-public class LocalFileStorage implements FileStorage {
+public class LocalFileStorage extends AbstractFileStorage {
 
     private final Path root;
     private final String publicUrl;
@@ -29,8 +29,7 @@ public class LocalFileStorage implements FileStorage {
     }
 
     @Override
-    public StoredFile store(UploadRequest request) throws StorageException {
-        request.kind().validate(request);
+    protected StoredFile upload(UploadRequest request) throws StorageException {
 
         // O nome original não é usado no caminho; só a extensão, e apenas se for simples.
         String name = request.kind().code() + "/" + UUID.randomUUID() + extensionOf(request.originalFilename());

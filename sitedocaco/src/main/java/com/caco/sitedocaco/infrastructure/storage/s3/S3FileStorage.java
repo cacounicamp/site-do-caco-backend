@@ -1,6 +1,6 @@
 package com.caco.sitedocaco.infrastructure.storage.s3;
 
-import com.caco.sitedocaco.shared.storage.FileStorage;
+import com.caco.sitedocaco.shared.storage.AbstractFileStorage;
 import com.caco.sitedocaco.shared.storage.StorageException;
 import com.caco.sitedocaco.shared.storage.StoredFile;
 import com.caco.sitedocaco.shared.storage.UploadRequest;
@@ -24,7 +24,7 @@ import java.util.UUID;
 @Slf4j
 @Service
 @ConditionalOnProperty(name = "app.storage.provider", havingValue = "s3")
-public class S3FileStorage implements FileStorage {
+public class S3FileStorage extends AbstractFileStorage {
 
     private static final String DEFAULT_CONTENT_TYPE = "application/octet-stream";
     /** Os nomes são UUIDs e nunca são reescritos; navegadores e CDN podem guardar para sempre. */
@@ -41,8 +41,7 @@ public class S3FileStorage implements FileStorage {
     }
 
     @Override
-    public StoredFile store(UploadRequest request) throws StorageException {
-        request.kind().validate(request);
+    protected StoredFile upload(UploadRequest request) throws StorageException {
 
         // O nome original não é usado na chave; só a extensão, e apenas se for simples.
         String key = request.kind().code() + "/" + UUID.randomUUID() + extensionOf(request.originalFilename());
