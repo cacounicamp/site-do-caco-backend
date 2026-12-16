@@ -309,6 +309,40 @@ class GalleryIntegrationTest {
     }
 
     @Test
+    void videoQueJaEhH264NaoEhReconvertido() throws Exception {
+        assumeTrue(transcoder.isAvailable(), "precisa do ffmpeg instalado");
+        Path source = h264("640x480");
+
+        Path result = transcoder.transcode(source, Files.createDirectory(dir.resolve("copia"))).video();
+
+        assertThat(videoStreamHash(result)).as("os mesmos bytes de vídeo, sem recodificar").isEqualTo(videoStreamHash(source));
+        assertThat(run("ffprobe", "-v", "error", "-show_entries", "format_tags", result.toString())).doesNotContain("22.8137");
+    }
+
+    @Test
+    void videoH264GrandeDemaisEhReduzido() throws Exception {
+        assumeTrue(transcoder.isAvailable(), "precisa do ffmpeg instalado");
+        Path source = h264("2560x1440");
+
+        Path result = transcoder.transcode(source, Files.createDirectory(dir.resolve("reducao"))).video();
+
+        assertThat(run("ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", result.toString()).trim())
+                .isEqualTo("1280,720");
+    }
+
+    private Path h264(String size) throws Exception {
+        Path file = dir.resolve("h264-" + size + ".mp4");
+        run("ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "testsrc=duration=1:size=" + size + ":rate=10",
+                "-f", "lavfi", "-i", "sine=duration=1", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest",
+                "-metadata", "location=+22.8137-047.0639/", file.toString());
+        return file;
+    }
+
+    private static String videoStreamHash(Path file) throws Exception {
+        return run("ffmpeg", "-v", "error", "-i", file.toString(), "-map", "0:v:0", "-c", "copy", "-f", "md5", "-");
+    }
+
+    @Test
     void arquivoQueNaoEhVideoFalhaENaoDeixaNadaParaTras() throws Exception {
         assumeTrue(transcoder.isAvailable(), "precisa do ffmpeg instalado");
         uploadVideo("#EXTM3U\nhttp://169.254.169.254/segredo\n".getBytes(), "video/mp4");

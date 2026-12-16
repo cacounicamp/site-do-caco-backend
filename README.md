@@ -137,9 +137,11 @@ Status de um envio: `UPLOADING` (vídeo esperando o arquivo), `PROCESSING` (víd
 (esperando moderação), `APPROVED`, `REJECTED` ou `FAILED` (com o motivo em `failureReason`). Enquanto o item está
 `PENDING`, `mediaUrl` e `thumbnailUrl` são URLs temporárias, válidas por uma hora.
 
-Fotos (JPEG ou PNG) são sempre recodificadas, e vídeos (MP4, MOV ou WebM, até 300 MB e 3 minutos) são convertidos para
-MP4 H.264: nos dois casos os metadados do original, como a localização GPS, são descartados. A conversão usa o `ffmpeg`,
-que já vem na imagem do `Containerfile`; rodando fora dela, instale-o. Os limites estão em `app.gallery.*`.
+Fotos (JPEG ou PNG) são sempre recodificadas. Vídeos (MP4, MOV ou WebM, até 300 MB e 3 minutos) saem sempre em MP4
+H.264: o que já vem em H.264 (8 bits, áudio AAC, até 1920px e 20 Mbps) só é remontado, o que leva menos de um segundo, e o
+resto é reconvertido, um vídeo por vez, numa thread e com `nice -n 19`. Em todos os casos os metadados do original, como a
+localização GPS, são descartados. O processamento usa o `ffmpeg`, que já vem na imagem do `Containerfile`; rodando fora dela,
+instale-o. Os limites de tamanho e duração estão em `app.gallery.*`.
 
 No perfil `local` tudo funciona sem configurar nada (os arquivos pendentes ficam em `data/uploads-private/`).
 Em produção, com o S3, é preciso:
