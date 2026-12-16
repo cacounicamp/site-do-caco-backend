@@ -144,7 +144,7 @@ que já vem na imagem do `Containerfile`; rodando fora dela, instale-o. Os limit
 No perfil `local` tudo funciona sem configurar nada (os arquivos pendentes ficam em `data/uploads-private/`).
 Em produção, com o S3, é preciso:
 
-1. criar o bucket privado (`S3_PRIVATE_BUCKET`, padrão `privado`), **sem acesso público**, e dar à chave da aplicação
+1. criar o bucket privado (`S3_PRIVATE_BUCKET`, padrão `uploads`), **sem acesso público**, e dar à chave da aplicação
    leitura e escrita nele;
 2. para o upload de vídeos, expor a API S3 para o navegador e definir `S3_PUBLIC_ENDPOINT` com esse endereço. Sem isso,
    fotos e links funcionam e o envio de vídeos responde que não está disponível;

@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -32,6 +33,7 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Stream;
@@ -72,6 +74,7 @@ class GalleryIntegrationTest {
     @Autowired GalleryReportRepository reports;
     @Autowired VideoProcessingJob videoJob;
     @Autowired VideoTranscoder transcoder;
+    @Autowired JdbcTemplate jdbc;
 
     private Event event;
 
@@ -327,6 +330,29 @@ class GalleryIntegrationTest {
         mvc.perform(put(path(JsonPath.read(body, "$.upload.url"))).contentType("video/mp4").content(new byte[500]))
                 .andExpect(status().isBadRequest());
         assertThat(privateFiles()).isEmpty();
+    }
+
+    @Test
+    void envioAbandonadoHaMaisDeUmDiaEhApagadoComOArquivo() throws Exception {
+        assumeTrue(transcoder.isAvailable(), "precisa do ffmpeg instalado");
+        // O arquivo chega, mas o navegador fecha antes de chamar /complete.
+        byte[] content = new byte[100];
+        String body = startVideo(content.length, "video/mp4").andReturn().getResponse().getContentAsString();
+        mvc.perform(put(path(JsonPath.read(body, "$.upload.url"))).contentType("video/mp4").content(content))
+                .andExpect(status().isOk());
+        String pending = id(submitPhoto(STUDENT, event, false));
+
+        videoJob.removeAbandonedUploads();
+        assertThat(items.findByEventId(event.getId())).as("ainda é recente").hasSize(2);
+        assertThat(privateFiles()).hasSize(3);
+
+        jdbc.update("UPDATE event_gallery_item SET created_at = ?", Timestamp.valueOf(LocalDateTime.now().minusHours(25)));
+        videoJob.removeAbandonedUploads();
+
+        assertThat(items.findByEventId(event.getId())).as("só o que estava em UPLOADING sai")
+                .extracting(item -> item.getId().toString()).containsExactly(pending);
+        assertThat(privateFiles()).extracting(p -> p.getFileName().toString())
+                .containsExactlyInAnyOrder("media.jpg", "thumbnail.jpg");
     }
 
     @Test
