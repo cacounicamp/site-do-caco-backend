@@ -84,8 +84,8 @@ Para uma execução só, sem editar o arquivo (lembre de apagar `data/` antes):
 Cada quantidade também pode ser ajustada sozinha, como em `app.local.seed.amounts.events=500`.
 
 O banco (SQLite) e os arquivos enviados ficam em `sitedocaco/data/`, ignorada pelo Git.
-Quem guarda os arquivos é escolhido por `app.storage.provider`: `local` (padrão no perfil `local`) ou
-`imgbb` (padrão fora dele).
+Quem guarda os arquivos é escolhido por `app.storage.provider`: `local` (padrão no perfil `local`), `s3`
+(padrão fora dele) ou `imgbb` (legado).
 
 **Para recomeçar do zero**, pare a aplicação, apague essa pasta e rode de novo.
 
@@ -97,6 +97,59 @@ Os locais dos eventos são cadastrados em `/api/admin/locations` e o evento os r
 
 Os tipos de prova (P1, Exame, Testinho...) são cadastrados em `/api/admin/exam-types`, e a prova os referencia por
 `typeId`.
+
+### Compressão de imagens
+
+Imagens acima dos limites do tipo (`ImageKind`: tamanho em bytes e dimensões) são aceitas, até 30 MB e 60 megapixels,
+e reduzidas pelo servidor antes de serem guardadas, em qualquer provider (`ImageNormalizer`):
+
+- imagem que já cabe é guardada exatamente como veio, sem ser recomprimida;
+- fotos e imagens opacas viram JPEG com qualidade entre 80% e 90%; PNG opaco tenta continuar PNG antes disso;
+- imagens com transparência continuam PNG e só perdem resolução;
+- a rotação EXIF das fotos de celular é aplicada, e os metadados (como a localização GPS) são removidos;
+- se não couber nem no menor ajuste (qualidade 80% e metade do limite de dimensões), a imagem é recusada;
+- proporção fora do tipo (1:1, 4:3, 16:9) continua sendo recusada, sem recorte automático;
+- GIF não é alterado, e PDFs e anexos de formulário não são comprimidos.
+
+Arquivos acima de 30 MB são barrados pelo servidor antes de chegar ao código.
+
+### Galeria colaborativa dos eventos
+
+Estudantes logados enviam fotos e vídeos para a galeria de eventos que já começaram. Nada aparece antes de um admin
+aprovar.
+
+| Rota | O que faz |
+|---|---|
+| `POST /private/user/events/{id}/gallery` | envia uma foto (multipart: `image`, `consent=true`, e opcionais `caption`, `anonymous`) |
+| `POST /private/user/events/{id}/gallery/links` | envia um vídeo do YouTube ou Vimeo (JSON: `url`, `consent`) |
+| `POST /private/user/events/{id}/gallery/videos` | inicia o envio de um arquivo de vídeo (JSON: `contentType`, `sizeBytes`, `consent`); devolve `id` e `upload` |
+| `POST /private/user/gallery/{itemId}/complete` | avisa que o `PUT` do vídeo para `upload.url` terminou |
+| `GET /private/user/events/{id}/gallery/mine` | os próprios envios naquele evento, com o status |
+| `DELETE /private/user/gallery/{itemId}` | retira um envio próprio, inclusive já aprovado |
+| `POST /private/user/gallery/{itemId}/reports` | denuncia um item publicado (JSON: `reason`) |
+| `GET /admin/gallery/pending` | fila de moderação |
+| `POST /admin/gallery/review` | aprova ou recusa em lote (JSON: `ids`, `decision`: `APPROVE` ou `REJECT`) |
+| `GET /admin/gallery/reports` | denúncias abertas |
+| `DELETE /admin/gallery/reports/{id}` | descarta uma denúncia |
+| `DELETE /admin/events/{eventId}/gallery/{itemId}` | tira um item do ar e apaga os arquivos |
+
+Status de um envio: `UPLOADING` (vídeo esperando o arquivo), `PROCESSING` (vídeo sendo convertido), `PENDING`
+(esperando moderação), `APPROVED`, `REJECTED` ou `FAILED` (com o motivo em `failureReason`). Enquanto o item está
+`PENDING`, `mediaUrl` e `thumbnailUrl` são URLs temporárias, válidas por uma hora.
+
+Fotos (JPEG ou PNG) são sempre recodificadas, e vídeos (MP4, MOV ou WebM, até 300 MB e 3 minutos) são convertidos para
+MP4 H.264: nos dois casos os metadados do original, como a localização GPS, são descartados. A conversão usa o `ffmpeg`,
+que já vem na imagem do `Containerfile`; rodando fora dela, instale-o. Os limites estão em `app.gallery.*`.
+
+No perfil `local` tudo funciona sem configurar nada (os arquivos pendentes ficam em `data/uploads-private/`).
+Em produção, com o S3, é preciso:
+
+1. criar o bucket privado (`S3_PRIVATE_BUCKET`, padrão `privado`), **sem acesso público**, e dar à chave da aplicação
+   leitura e escrita nele;
+2. para o upload de vídeos, expor a API S3 para o navegador e definir `S3_PUBLIC_ENDPOINT` com esse endereço. Sem isso,
+   fotos e links funcionam e o envio de vídeos responde que não está disponível;
+3. configurar CORS no bucket privado, permitindo `PUT` com o cabeçalho `Content-Type` a partir da origem do frontend;
+4. conferir se o proxy na frente do Garage aceita corpos de até 300 MB.
 
 ### Testes
 
@@ -122,8 +175,15 @@ Em produção, o URI de redirecionamento autorizado no Google Console deve ser
 
 Fora do perfil `local`, a aplicação usa **PostgreSQL** e lê a configuração de variáveis de ambiente ou de um
 arquivo `.env` na pasta `sitedocaco/`. Use `sitedocaco/.env.example` como modelo (URL do banco, usuário e senha,
-credenciais do Google, segredo do JWT, chave do imgbb e URL do frontend) e nunca coloque segredos no repositório.
-Se `JWT_EXPIRATION` e `STORAGE_PROVIDER` não forem definidos, valem 7 dias e `imgbb`.
+credenciais do Google, segredo do JWT, S3 e URL do frontend) e nunca coloque segredos no repositório.
+Se `JWT_EXPIRATION` não for definido, vale 7 dias.
+
+Os arquivos enviados (imagens, PDFs de provas, anexos de formulários) vão para o S3 do CACo (Garage), configurado
+por `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` e `S3_PUBLIC_URL`. Os arquivos ficam
+em `<tipo>/<uuid>.<extensão>` dentro do bucket, e a URL devolvida ao site é `S3_PUBLIC_URL` seguida dessa chave,
+então o proxy reverso precisa servir o bucket nesse endereço (por exemplo, `/arquivos/*`). As chaves de acesso são
+obrigatórias: sem elas a aplicação não sobe. Arquivos já enviados antes, com outra URL (imgBB), continuam
+funcionando, mas a aplicação não os apaga.
 
 As tabelas são criadas e atualizadas pelo Hibernate (`ddl-auto=update`); não há Flyway. Mudanças que o Hibernate
 não faz sozinho, como renomear tabela ou coluna, ficam em scripts SQL em `sitedocaco/scripts/`, para rodar

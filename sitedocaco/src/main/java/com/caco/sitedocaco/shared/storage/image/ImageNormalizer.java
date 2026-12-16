@@ -57,6 +57,38 @@ public final class ImageNormalizer {
     }
 
     public static UploadRequest prepare(ImageKind kind, UploadRequest request) {
+        return prepare(kind, request, false);
+    }
+
+    /**
+     * Como {@link #prepare}, mas recodifica sempre, mesmo que a imagem já caiba: o resultado não carrega nenhum
+     * metadado do arquivo original (localização GPS, modelo do celular...). Só aceita JPEG e PNG.
+     */
+    public static UploadRequest sanitize(ImageKind kind, UploadRequest request) {
+        Header header = readHeader(request.content());
+        if (header == null || !Set.of("jpeg", "png").contains(header.format())
+                || request.contentType() == null || !request.contentType().startsWith("image/")) {
+            throw new BusinessRuleException("Envie uma foto em JPEG ou PNG.");
+        }
+        return prepare(kind, request, true);
+    }
+
+    /** Versão pequena de uma imagem já tratada, para listagens. JPEG, ou PNG se houver transparência. */
+    public static UploadRequest thumbnail(UploadRequest image, int maxSide) {
+        acquireSlot();
+        try {
+            BufferedImage decoded = decode(image.content());
+            boolean transparent = hasTransparency(decoded);
+            double scale = Math.min(1.0, (double) maxSide / Math.max(decoded.getWidth(), decoded.getHeight()));
+            String format = transparent ? "png" : "jpg";
+            return new UploadRequest(image.kind(), encode(decoded, scale, format, transparent ? 0 : 0.8),
+                    "miniatura." + format, transparent ? "image/png" : "image/jpeg");
+        } finally {
+            SLOTS.release();
+        }
+    }
+
+    private static UploadRequest prepare(ImageKind kind, UploadRequest request, boolean alwaysReencode) {
         String contentType = request.contentType();
         if (contentType == null || !contentType.startsWith("image/")) {
             return request; // quem valida devolve o erro apropriado
@@ -78,14 +110,14 @@ public final class ImageNormalizer {
 
         acquireSlot();
         try {
-            return normalize(kind, request, header);
+            return normalize(kind, request, header, alwaysReencode);
         } finally {
             SLOTS.release();
         }
     }
 
-    private static UploadRequest normalize(ImageKind kind, UploadRequest request, Header header) {
-        BufferedImage image = decode(kind, request.content());
+    private static UploadRequest normalize(ImageKind kind, UploadRequest request, Header header, boolean alwaysReencode) {
+        BufferedImage image = decode(request.content());
         int width = image.getWidth();
         int height = image.getHeight();
 
@@ -93,7 +125,7 @@ public final class ImageNormalizer {
         kind.checkAspectRatio(width, height);
 
         boolean fits = request.sizeBytes() <= kind.maxSizeBytes() && width <= kind.maxWidth() && height <= kind.maxHeight();
-        if (fits) {
+        if (fits && !alwaysReencode) {
             return request;
         }
 
@@ -146,7 +178,7 @@ public final class ImageNormalizer {
     }
 
     /** Lê a imagem aplicando a rotação EXIF. */
-    private static BufferedImage decode(ImageKind kind, byte[] content) {
+    private static BufferedImage decode(byte[] content) {
         try {
             return Thumbnails.of(new ByteArrayInputStream(content)).scale(1.0).asBufferedImage();
         } catch (IOException | RuntimeException e) {

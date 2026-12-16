@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.shared.config;
 
+import jakarta.servlet.http.HttpServletResponse;
 import com.caco.sitedocaco.features.users.security.FormRequiredFilter;
 import com.caco.sitedocaco.features.users.security.JwtAuthenticationFilter;
 import com.caco.sitedocaco.features.users.security.CustomOAuth2UserService;
@@ -57,17 +58,27 @@ public class SecurityConfig {
                         .requestMatchers("/public/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll() // Docs
 
+                        // Os caminhos aqui não levam o /api: ele é o context path e já foi removido quando a regra é avaliada.
+                        // Estas regras valem mesmo que um controller esqueça o @PreAuthorize (ver RouteAuthorizationTest).
+
                         // Rotas Admin (Super Admin também tem acesso)
-                        .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
+                        .requestMatchers("/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
 
                         // Rotas Editor (também acessíveis por Admin e Super Admin)
-                        .requestMatchers("/api/editor/**").hasAnyRole("EDITOR", "ADMIN", "SUPER_ADMIN")
+                        .requestMatchers("/editor/**").hasAnyRole("EDITOR", "ADMIN", "SUPER_ADMIN")
 
                         // Rotas Super Admin
-                        .requestMatchers("/api/super-admin/**").hasRole("SUPER_ADMIN")
+                        .requestMatchers("/super-admin/**").hasRole("SUPER_ADMIN")
 
                         .anyRequest().authenticated()
                 )
+                // Negado por uma regra de URL: responde o mesmo 403 em JSON do GlobalExceptionHandler. Sem isto, o
+                // Spring despacharia para /error, que cairia no redirect para o login do Google.
+                .exceptionHandling(exceptions -> exceptions.accessDeniedHandler((request, response, denied) -> {
+                    response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                    response.setContentType("application/json;charset=UTF-8");
+                    response.getWriter().write("{\"status\":403,\"error\":\"Forbidden\",\"message\":\"Acesso negado: Você não tem permissão.\"}");
+                }))
                 // 5. Configuração do Login com Google (OAuth2)
                 .oauth2Login(oauth2 -> oauth2
                         // Serviço que processa o usuário vindo do Google

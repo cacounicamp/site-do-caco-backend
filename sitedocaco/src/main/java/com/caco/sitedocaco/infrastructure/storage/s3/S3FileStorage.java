@@ -28,7 +28,7 @@ public class S3FileStorage extends AbstractFileStorage {
 
     private static final String DEFAULT_CONTENT_TYPE = "application/octet-stream";
     /** Os nomes são UUIDs e nunca são reescritos; navegadores e CDN podem guardar para sempre. */
-    private static final String CACHE_CONTROL = "public, max-age=31536000, immutable";
+    static final String CACHE_CONTROL = "public, max-age=31536000, immutable";
 
     private final S3Client s3;
     private final String bucket;

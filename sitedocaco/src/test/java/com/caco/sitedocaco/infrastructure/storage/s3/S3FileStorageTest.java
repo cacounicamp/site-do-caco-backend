@@ -37,7 +37,7 @@ class S3FileStorageTest {
     void setUp() {
         s3 = mock(S3Client.class);
         // A barra final do endereço público é ignorada
-        storage = new S3FileStorage(s3, new S3Properties("http://garage:3900", "garage", "publico", "k", "s", PUBLIC_URL + "/"));
+        storage = new S3FileStorage(s3, new S3Properties("http://garage:3900", "garage", "publico", "k", "s", PUBLIC_URL + "/", "privado", null));
     }
 
     private static UploadRequest png(String filename) {

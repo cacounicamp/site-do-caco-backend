@@ -14,6 +14,7 @@ import com.caco.sitedocaco.features.events.entity.EventGalleryItem;
 import com.caco.sitedocaco.features.events.entity.UserEvent;
 import com.caco.sitedocaco.shared.exception.BusinessRuleException;
 import com.caco.sitedocaco.shared.exception.ResourceNotFoundException;
+import com.caco.sitedocaco.features.events.gallery.GalleryFiles;
 import com.caco.sitedocaco.features.events.repository.EventGalleryItemRepository;
 import com.caco.sitedocaco.features.events.repository.EventRepository;
 import com.caco.sitedocaco.features.events.repository.UserEventRepository;
@@ -44,6 +45,7 @@ public class EventService {
     private final UserService userService;
     private final FileStorage fileStorage;
     private final LocationService locationService;
+    private final GalleryFiles galleryFiles;
 
     @Transactional(readOnly = true)
     public Event getEvent(UUID eventId) {
@@ -83,7 +85,7 @@ public class EventService {
         }
 
         // Buscar galeria
-        List<EventGalleryItem> galleryItems = galleryItemRepository.findByEventIdOrderByIdAsc(eventId);
+        List<EventGalleryItem> galleryItems = galleryItemRepository.findApprovedByEventId(eventId);
         List<EventGalleryItemDTO> gallery = galleryItems.stream()
                 .map(EventGalleryItemDTO::fromEntity)
                 .toList();
@@ -236,11 +238,12 @@ public class EventService {
 
     @Transactional
     public void deleteEvent(UUID eventId) {
-        if (!eventRepository.existsById(eventId)) {
-            throw new ResourceNotFoundException("Evento não encontrado");
-        }
+        Event event = eventRepository.findById(eventId)
+                .orElseThrow(() -> new ResourceNotFoundException("Evento não encontrado"));
 
-        eventRepository.deleteById(eventId);
+        galleryFiles.forget(galleryItemRepository.findByEventId(eventId));
+        galleryFiles.deletePublicAfterCommit(event.getCoverImage());
+        eventRepository.delete(event);
     }
 
     // ========== GALLERY MANAGEMENT ==========
@@ -313,6 +316,8 @@ public class EventService {
             throw new BusinessRuleException("Item da galeria não pertence ao evento especificado");
         }
 
+        galleryFiles.forget(List.of(galleryItem));
+        galleryItem.getEvent().getGalleryItems().remove(galleryItem);
         galleryItemRepository.delete(galleryItem);
     }
 
@@ -340,7 +345,7 @@ public class EventService {
         }
 
         // Buscar galeria
-        List<EventGalleryItem> galleryItems = galleryItemRepository.findByEventIdOrderByIdAsc(event.getId());
+        List<EventGalleryItem> galleryItems = galleryItemRepository.findApprovedByEventId(event.getId());
         List<EventGalleryItemDTO> gallery = galleryItems.stream()
                 .map(EventGalleryItemDTO::fromEntity)
                 .toList();

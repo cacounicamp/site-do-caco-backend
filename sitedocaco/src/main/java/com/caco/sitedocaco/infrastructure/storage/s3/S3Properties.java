@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * Configuração {@code app.storage.s3.*}. Todos os campos são obrigatórios: com
+ * Configuração {@code app.storage.s3.*}. Fora o {@code public-endpoint}, todos os campos são obrigatórios: com
  * {@code app.storage.provider=s3} a aplicação nem sobe se algum faltar (por exemplo, chaves vazias).
  *
  * @param endpoint  endereço da API S3, como visto pela aplicação (ex.: {@code http://garage:3900})
@@ -17,6 +17,9 @@ import org.springframework.validation.annotation.Validated;
  * @param accessKey chave de acesso
  * @param secretKey chave secreta
  * @param publicUrl endereço público do bucket, usado nas URLs devolvidas ao site (ex.: {@code https://caco.ic.unicamp.br/arquivos})
+ * @param privateBucket  bucket sem acesso público, para envios que esperam moderação
+ * @param publicEndpoint endereço da API S3 visto pelo navegador, para o envio direto de vídeos. Opcional: sem ele,
+ *                       o envio de vídeos fica desligado
  */
 @Validated
 @ConfigurationProperties("app.storage.s3")
@@ -26,7 +29,9 @@ public record S3Properties(
         @NotBlank String bucket,
         @NotBlank String accessKey,
         @NotBlank String secretKey,
-        @NotBlank String publicUrl
+        @NotBlank String publicUrl,
+        @NotBlank String privateBucket,
+        String publicEndpoint
 ) {
 
     @Configuration
