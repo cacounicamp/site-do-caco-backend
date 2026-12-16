@@ -1,7 +1,7 @@
 package com.caco.sitedocaco.infrastructure.storage.imgBB;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import com.caco.sitedocaco.shared.storage.FileStorage;
+import com.caco.sitedocaco.shared.storage.AbstractFileStorage;
 import com.caco.sitedocaco.shared.storage.StorageException;
 import com.caco.sitedocaco.shared.storage.StoredFile;
 import com.caco.sitedocaco.shared.storage.UploadRequest;
@@ -13,12 +13,11 @@ import org.springframework.stereotype.Service;
 @ConditionalOnProperty(name = "app.storage.provider", havingValue = "imgbb", matchIfMissing = true)
 @Service
 @RequiredArgsConstructor
-public class ImgBBFileStorage implements FileStorage {
+public class ImgBBFileStorage extends AbstractFileStorage {
     private ImgBBClient imgBBClient;
 
     @Override
-    public StoredFile store(UploadRequest request) throws StorageException {
-        request.kind().validate(request);
+    protected StoredFile upload(UploadRequest request) throws StorageException {
         String url = imgBBClient.upload(request.content(), request.originalFilename());
 
         return new StoredFile(url, request.kind(), request.sizeBytes());

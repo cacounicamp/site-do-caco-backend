@@ -79,6 +79,7 @@ public class Event {
     // Método helper para obter URLs das imagens da galeria
     public List<String> getGalleryImageUrls() {
         return galleryItems.stream()
+                .filter(item -> item.getStatus() == EventGalleryItem.Status.APPROVED)
                 .filter(item -> item.getType() == EventGalleryItem.MediaType.IMAGE)
                 .map(EventGalleryItem::getMediaUrl)
                 .toList();

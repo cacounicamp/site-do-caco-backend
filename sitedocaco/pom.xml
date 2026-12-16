@@ -149,6 +149,13 @@
 			</exclusions>
 		</dependency>
 
+		<!-- Redimensionamento e compressão de imagens enviadas (aplica a rotação EXIF) -->
+		<dependency>
+			<groupId>net.coobird</groupId>
+			<artifactId>thumbnailator</artifactId>
+			<version>0.4.21</version>
+		</dependency>
+
 		<!-- Driver JDBC do PostgreSQL -->
 		<dependency>
 			<groupId>org.postgresql</groupId>

@@ -13,6 +13,12 @@ RUN mvn -q package -DskipTests
 # ---- Etapa 2: rodar ----
 FROM docker.io/library/eclipse-temurin:21-jre
 WORKDIR /app
+
+# ffmpeg e ffprobe: conversão dos vídeos enviados para as galerias dos eventos
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY --from=build /build/target/*.jar app.jar
 
 # Não rodar como root dentro do container

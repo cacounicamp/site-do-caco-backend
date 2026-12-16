@@ -2,6 +2,7 @@ package com.caco.sitedocaco.shared.storage.kind;
 
 import com.caco.sitedocaco.shared.exception.BusinessRuleException;
 import com.caco.sitedocaco.shared.storage.UploadRequest;
+import com.caco.sitedocaco.shared.storage.image.ImageNormalizer;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -63,6 +64,11 @@ public enum ImageKind implements FileKind {
                     code, maxWidth, maxHeight, width, height));
         }
 
+        checkAspectRatio(width, height);
+    }
+
+    /** Recusa imagens fora da proporção do tipo (com 5% de tolerância). Tipos de proporção livre aceitam qualquer uma. */
+    public void checkAspectRatio(int width, int height) {
         if (aspectRatio != null) {
             double actual = (double) width / height;
             double target = aspectRatio.ratio();
@@ -73,6 +79,18 @@ public enum ImageKind implements FileKind {
             }
         }
     }
+
+    /** Reduz e comprime imagens que passam dos limites do tipo; ver {@link ImageNormalizer}. */
+    @Override
+    public UploadRequest prepare(UploadRequest request) {
+        return ImageNormalizer.prepare(this, request);
+    }
+
+    public int maxWidth() { return maxWidth; }
+
+    public int maxHeight() { return maxHeight; }
+
+    public long maxSizeBytes() { return maxSizeBytes; }
 
     private static BufferedImage readImage(UploadRequest request) {
         try {

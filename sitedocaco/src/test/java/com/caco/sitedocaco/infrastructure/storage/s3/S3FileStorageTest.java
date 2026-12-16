@@ -37,11 +37,21 @@ class S3FileStorageTest {
     void setUp() {
         s3 = mock(S3Client.class);
         // A barra final do endereço público é ignorada
-        storage = new S3FileStorage(s3, new S3Properties("http://garage:3900", "garage", "publico", "k", "s", PUBLIC_URL + "/"));
+        storage = new S3FileStorage(s3, new S3Properties("http://garage:3900", "garage", "publico", "k", "s", PUBLIC_URL + "/", "uploads", null));
     }
 
     private static UploadRequest png(String filename) {
         return new UploadRequest(ImageKind.FREE, pngBytes(), filename, "image/png");
+    }
+
+    private static byte[] bigPhotoBytes() {
+        try {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            ImageIO.write(com.caco.sitedocaco.shared.storage.image.ImageNormalizerTest.photo(3000, 3000), "jpg", out);
+            return out.toByteArray();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private static byte[] pngBytes() {
@@ -66,6 +76,22 @@ class S3FileStorageTest {
         assertThat(put.getValue().key()).matches(ImageKind.FREE.code() + "/[0-9a-f-]{36}\\.png");
         assertThat(stored.url()).isEqualTo(PUBLIC_URL + "/" + put.getValue().key());
         assertThat(stored.sizeBytes()).isEqualTo(pngBytes().length);
+    }
+
+    @Test
+    void imagemGrandeDemaisEhComprimidaAntesDeIrParaOS3() {
+        UploadRequest big = new UploadRequest(ImageKind.PROFILE_AVATAR, bigPhotoBytes(), "foto.jpg", "image/jpeg");
+
+        StoredFile stored = storage.store(big);
+
+        ArgumentCaptor<PutObjectRequest> put = ArgumentCaptor.forClass(PutObjectRequest.class);
+        ArgumentCaptor<RequestBody> body = ArgumentCaptor.forClass(RequestBody.class);
+        verify(s3).putObject(put.capture(), body.capture());
+        assertThat(put.getValue().key()).endsWith(".jpg");
+        assertThat(put.getValue().contentType()).isEqualTo("image/jpeg");
+        assertThat(put.getValue().key()).startsWith(ImageKind.PROFILE_AVATAR.code() + "/");
+        assertThat(stored.sizeBytes()).isLessThanOrEqualTo(ImageKind.PROFILE_AVATAR.maxSizeBytes());
+        assertThat(stored.sizeBytes()).isLessThan(big.sizeBytes());
     }
 
     @Test
