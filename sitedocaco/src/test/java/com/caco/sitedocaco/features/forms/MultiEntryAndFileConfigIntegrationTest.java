@@ -50,6 +50,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "app.frontend.url=http://localhost:3000",
         "jwt.secret=test-secret-test-secret-test-secret",
         "jwt.expiration=3600000",
+        "app.storage.provider=imgbb",
         "imgbb.api.key=test",
         "spring.datasource.driver-class-name=org.sqlite.JDBC",
         "spring.jpa.database-platform=org.hibernate.community.dialect.SQLiteDialect",
