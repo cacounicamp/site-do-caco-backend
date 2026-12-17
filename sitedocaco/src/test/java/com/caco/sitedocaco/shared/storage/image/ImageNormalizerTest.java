@@ -83,9 +83,9 @@ public class ImageNormalizerTest {
 
     @Test
     void rotacaoExifEhAplicadaAntesDeConferirAProporcao() {
-        // Foto de celular em pé (2400x3200), com um bloco vermelho no canto superior esquerdo,
-        // marcada como "girar 90° no sentido horário" (EXIF 6): vira uma foto 4:3 deitada.
-        BufferedImage portrait = photo(2400, 3200);
+        // Foto de celular em pé (2160x3840), com um bloco vermelho no canto superior esquerdo,
+        // marcada como "girar 90° no sentido horário" (EXIF 6): vira uma foto 16:9 deitada.
+        BufferedImage portrait = photo(2160, 3840);
         Graphics2D g = portrait.createGraphics();
         g.setColor(Color.RED);
         g.fillRect(0, 0, 600, 600);
@@ -96,8 +96,8 @@ public class ImageNormalizerTest {
                 new UploadRequest(ImageKind.EVENT_COVER, jpeg, "celular.jpg", "image/jpeg"));
 
         BufferedImage result = decode(prepared);
-        assertThat(result.getWidth()).isEqualTo(1200);
-        assertThat(result.getHeight()).isEqualTo(900);
+        assertThat(result.getWidth()).isEqualTo(1920);
+        assertThat(result.getHeight()).isEqualTo(1080);
         Color topRight = new Color(result.getRGB(result.getWidth() - 40, 40));
         assertThat(topRight.getRed()).as("o bloco vermelho foi para o canto superior direito").isGreaterThan(180);
         assertThat(topRight.getGreen()).isLessThan(90);

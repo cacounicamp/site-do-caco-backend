@@ -119,7 +119,7 @@ class EventSeeder implements LocalSeeder {
         }
 
         List<String> covers = files.inParallel(drafts, draft -> draft.cover()
-                ? files.cover(ImageKind.EVENT_COVER, 800, 600, draft.event().getTitle(), draft.subtitle(),
+                ? files.cover(ImageKind.EVENT_COVER, 1280, 720, draft.event().getTitle(), draft.subtitle(),
                 3000 + draft.index())
                 : "");
         for (int i = 0; i < drafts.size(); i++) {
