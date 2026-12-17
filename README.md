@@ -108,7 +108,7 @@ e reduzidas pelo servidor antes de serem guardadas, em qualquer provider (`Image
 - imagens com transparência continuam PNG e só perdem resolução;
 - a rotação EXIF das fotos de celular é aplicada, e os metadados (como a localização GPS) são removidos;
 - se não couber nem no menor ajuste (qualidade 80% e metade do limite de dimensões), a imagem é recusada;
-- proporção fora do tipo (1:1, 4:3, 16:9) continua sendo recusada, sem recorte automático;
+- proporção fora do tipo (1:1 ou 16:9) continua sendo recusada, sem recorte automático;
 - GIF não é alterado, e PDFs e anexos de formulário não são comprimidos.
 
 Arquivos acima de 30 MB são barrados pelo servidor antes de chegar ao código.
