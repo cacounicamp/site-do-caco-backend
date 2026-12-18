@@ -31,7 +31,7 @@ public class Exam {
     @JoinColumn(name = "professor_id", nullable = true)
     private @Nullable Professor professor;
 
-    private Integer year;
+    private @Nullable Integer year; // null = ano desconhecido
     @ManyToOne
     @JoinColumn(name = "type_id")
     private ExamType type;

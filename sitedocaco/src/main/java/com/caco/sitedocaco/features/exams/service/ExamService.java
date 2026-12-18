@@ -109,7 +109,9 @@ public class ExamService {
             exam.setProfessor(professor);
         }
 
-        if (dto.year() != null) {
+        if (Boolean.TRUE.equals(dto.removeYear())) {
+            exam.setYear(null);
+        } else if (dto.year() != null) {
             exam.setYear(dto.year());
         }
 

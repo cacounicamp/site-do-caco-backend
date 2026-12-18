@@ -2,6 +2,7 @@
 package com.caco.sitedocaco.features.exams.dto.request;
 
 import jakarta.validation.constraints.NotNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.UUID;
 
@@ -11,8 +12,7 @@ public record CreateExamDTO(
 
         UUID professorId,
 
-        @NotNull(message = "O ano é obrigatório")
-        Integer year,
+        @Nullable Integer year,
 
         @NotNull(message = "O tipo de prova é obrigatório")
         UUID typeId,
