@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.features.exams.controller;
 
+import com.caco.sitedocaco.features.exams.dto.request.ReorderExamTypesDTO;
 import com.caco.sitedocaco.features.exams.dto.request.SaveExamTypeDTO;
 import com.caco.sitedocaco.features.exams.dto.response.ExamTypeDTO;
 import com.caco.sitedocaco.features.exams.service.ExamTypeService;
@@ -33,6 +34,12 @@ public class ExamTypeAdminController {
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<ExamTypeDTO> create(@Valid @RequestBody SaveExamTypeDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(examTypeService.create(dto));
+    }
+
+    /** Recebe todos os IDs na ordem desejada (como em /admin/home/banners/reorder) e devolve a lista já ordenada. */
+    @PutMapping("/reorder")
+    public ResponseEntity<List<ExamTypeDTO>> reorder(@Valid @RequestBody ReorderExamTypesDTO dto) {
+        return ResponseEntity.ok(examTypeService.reorder(dto.typeIds()));
     }
 
     @PutMapping("/{typeId}")

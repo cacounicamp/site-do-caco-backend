@@ -64,6 +64,54 @@ class ExamTypeIntegrationTest {
     }
 
     @Test
+    void adminReordersExamTypes() throws Exception {
+        String before = mvc.perform(get("/public/exams/types")).andReturn().getResponse().getContentAsString();
+        List<String> ids = JsonPath.read(before, "$[*].id");
+        List<String> reversed = new java.util.ArrayList<>(ids);
+        java.util.Collections.reverse(reversed);
+        String reversedJson = "{\"typeIds\":[\"" + String.join("\",\"", reversed) + "\"]}";
+
+        // Lista incompleta, repetida ou com ID desconhecido: recusada, e nada muda.
+        mvc.perform(json(put("/admin/exam-types/reorder"), "{\"typeIds\":[\"" + ids.getFirst() + "\"]}"))
+                .andExpect(status().isBadRequest());
+        List<String> duplicated = new java.util.ArrayList<>(ids);
+        duplicated.set(1, ids.getFirst());
+        mvc.perform(json(put("/admin/exam-types/reorder"), "{\"typeIds\":[\"" + String.join("\",\"", duplicated) + "\"]}"))
+                .andExpect(status().isBadRequest());
+        List<String> unknown = new java.util.ArrayList<>(ids);
+        unknown.set(0, java.util.UUID.randomUUID().toString());
+        mvc.perform(json(put("/admin/exam-types/reorder"), "{\"typeIds\":[\"" + String.join("\",\"", unknown) + "\"]}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(json(put("/admin/exam-types/reorder"), "{}")).andExpect(status().isBadRequest());
+        mvc.perform(get("/public/exams/types")).andExpect(content().json(before, true));
+
+        // Sem permissão de admin, não.
+        mvc.perform(put("/admin/exam-types/reorder").with(user("aluno@dac.unicamp.br").roles("USER"))
+                        .contentType(MediaType.APPLICATION_JSON).content(reversedJson))
+                .andExpect(status().isForbidden());
+
+        try {
+            mvc.perform(json(put("/admin/exam-types/reorder"), reversedJson))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$[0].id").value(reversed.getFirst()))
+                    .andExpect(jsonPath("$[0].displayOrder").value(1));
+            String after = mvc.perform(get("/public/exams/types")).andReturn().getResponse().getContentAsString();
+            assertThat(JsonPath.<List<String>>read(after, "$[*].id")).containsExactlyElementsOf(reversed);
+            assertThat(JsonPath.<List<Integer>>read(after, "$[*].displayOrder"))
+                    .containsExactlyElementsOf(java.util.stream.IntStream.rangeClosed(1, ids.size()).boxed().toList());
+
+            // Um tipo novo continua indo para o fim.
+            String created = mvc.perform(json(post("/admin/exam-types"), "{\"name\":\"Novo\"}"))
+                    .andExpect(jsonPath("$.displayOrder").value(ids.size() + 1))
+                    .andReturn().getResponse().getContentAsString();
+            mvc.perform(delete("/admin/exam-types/" + JsonPath.<String>read(created, "$.id")).with(ADMIN));
+        } finally {
+            mvc.perform(json(put("/admin/exam-types/reorder"),
+                    "{\"typeIds\":[\"" + String.join("\",\"", ids) + "\"]}"));
+        }
+    }
+
+    @Test
     void examYearIsOptional() throws Exception {
         String types = mvc.perform(get("/public/exams/types")).andReturn().getResponse().getContentAsString();
         String p3 = JsonPath.<List<String>>read(types, "$[?(@.name == 'P3')].id").getFirst();
