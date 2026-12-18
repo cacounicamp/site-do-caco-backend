@@ -1,6 +1,7 @@
 // main/java/com.caco.sitedocaco.modules.exams.dto.response.ExamResponseDTO.java
 package com.caco.sitedocaco.features.exams.dto.response;
 
+import org.jspecify.annotations.Nullable;
 import com.caco.sitedocaco.features.exams.entity.Exam;
 import com.caco.sitedocaco.features.exams.entity.Subject;
 
@@ -10,7 +11,7 @@ public record ExamResponseDTO(
         UUID id,
         String subjectCode,
         String subjectName,
-        Integer year,
+        @Nullable Integer year,
         ExamTypeDTO type,
         String fileUrl
 ) {

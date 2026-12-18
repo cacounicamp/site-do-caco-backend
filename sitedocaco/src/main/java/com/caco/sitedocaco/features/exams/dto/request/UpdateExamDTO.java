@@ -8,6 +8,7 @@ public record UpdateExamDTO(
         UUID professorId,
         Boolean removeProfessor,
         Integer year,
+        Boolean removeYear,
         UUID typeId,
         String fileUrl
 ) {}

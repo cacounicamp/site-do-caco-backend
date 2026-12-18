@@ -20,6 +20,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -60,6 +61,43 @@ class ExamTypeIntegrationTest {
                 .andExpect(jsonPath("$.totalElements").value(1));
         mvc.perform(get("/public/exams").param("typeId", p3))
                 .andExpect(jsonPath("$.totalElements").value(0));
+    }
+
+    @Test
+    void examYearIsOptional() throws Exception {
+        String types = mvc.perform(get("/public/exams/types")).andReturn().getResponse().getContentAsString();
+        String p3 = JsonPath.<List<String>>read(types, "$[?(@.name == 'P3')].id").getFirst();
+        String years = mvc.perform(get("/public/exams/years")).andReturn().getResponse().getContentAsString();
+
+        String exam = mvc.perform(json(post("/admin/exams"),
+                        "{\"subjectCode\":\"MC102\",\"typeId\":\"" + p3
+                                + "\",\"fileUrl\":\"https://example.com/sem-ano.pdf\"}"))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String examId = JsonPath.read(exam, "$.id");
+        assertThat(JsonPath.<Object>read(exam, "$.year")).isNull();
+
+        try {
+            mvc.perform(get("/public/exams/years")).andExpect(content().json(years));
+
+            // Sem ano fica por último nas duas direções.
+            for (String direction : List.of("asc", "desc")) {
+                String page = mvc.perform(get("/public/exams").param("sort", "year," + direction).param("size", "100"))
+                        .andReturn().getResponse().getContentAsString();
+                assertThat(JsonPath.<List<String>>read(page, "$.content[*].id")).hasSizeGreaterThan(1).last().isEqualTo(examId);
+            }
+
+            mvc.perform(json(put("/admin/exams/" + examId), "{\"year\":2020}"))
+                    .andExpect(jsonPath("$.year").value(2020));
+            mvc.perform(json(put("/admin/exams/" + examId), "{}"))
+                    .andExpect(jsonPath("$.year").value(2020));
+            String cleared = mvc.perform(json(put("/admin/exams/" + examId), "{\"removeYear\":true}"))
+                    .andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString();
+            assertThat(JsonPath.<Object>read(cleared, "$.year")).isNull();
+        } finally {
+            mvc.perform(delete("/admin/exams/" + examId).with(ADMIN));
+        }
     }
 
     @Test
