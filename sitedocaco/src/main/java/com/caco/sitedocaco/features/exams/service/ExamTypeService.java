@@ -11,8 +11,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -54,6 +59,24 @@ public class ExamTypeService {
     @Transactional
     public ExamTypeDTO update(UUID typeId, SaveExamTypeDTO dto) {
         return save(getType(typeId), dto);
+    }
+
+    /** Define a ordem de exibição: a posição de cada ID na lista (a partir de 1) vira o seu displayOrder. A lista precisa ter todos os tipos. */
+    @Transactional
+    public List<ExamTypeDTO> reorder(List<UUID> orderedIds) {
+        List<ExamType> all = examTypeRepository.findAll();
+        Set<UUID> existing = all.stream().map(ExamType::getId).collect(Collectors.toSet());
+        if (orderedIds.size() != existing.size() || !existing.equals(new HashSet<>(orderedIds))) {
+            throw new BusinessRuleException(
+                    "A lista deve conter todos os tipos de prova, uma vez cada (esperado " + existing.size() + ").");
+        }
+
+        Map<UUID, ExamType> byId = all.stream().collect(Collectors.toMap(ExamType::getId, Function.identity()));
+        for (int i = 0; i < orderedIds.size(); i++) {
+            byId.get(orderedIds.get(i)).setDisplayOrder(i + 1); // de 1 em diante, como no seed e na criação
+        }
+        examTypeRepository.saveAll(all);
+        return list();
     }
 
     @Transactional
