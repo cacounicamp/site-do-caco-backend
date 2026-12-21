@@ -111,7 +111,7 @@ e reduzidas pelo servidor antes de serem guardadas, em qualquer provider (`Image
 - proporção fora do tipo (1:1 ou 16:9) continua sendo recusada, sem recorte automático;
 - GIF não é alterado, e PDFs e anexos de formulário não são comprimidos.
 
-Arquivos acima de 30 MB são barrados pelo servidor antes de chegar ao código.
+Arquivos acima de 30 MB (ou requisições acima de 60 MB) são barrados pelo servidor antes de chegar ao código.
 
 ### Galeria colaborativa dos eventos
 
@@ -152,6 +152,28 @@ Em produção, com o S3, é preciso:
    fotos e links funcionam e o envio de vídeos responde que não está disponível;
 3. configurar CORS no bucket privado, permitindo `PUT` com o cabeçalho `Content-Type` a partir da origem do frontend;
 4. conferir se o proxy na frente do Garage aceita corpos de até 300 MB.
+
+### Provas enviadas por estudantes
+
+Estudantes logados mandam um PDF, ou até 10 fotos que viram um PDF, e podem sugerir disciplina, professor e tipo que
+ainda não existem. Nada entra no banco de provas antes de um admin aprovar.
+
+| Rota | Quem | O que faz |
+|---|---|---|
+| `POST /private/user/exam-submissions` | estudante | envia (`multipart/form-data`) |
+| `GET /admin/exam-submissions` e `/{id}` | admin | fila, com parecidos e duplicatas |
+| `PUT /admin/exam-submissions/{id}/file` | admin | troca o arquivo (versão tarjada) |
+| `POST /admin/exam-submissions/{id}/approve` | admin | cria o que for novo e publica a prova |
+| `DELETE /admin/exam-submissions/{id}` | admin | recusa e apaga o arquivo |
+
+- **Anonimato:** o envio não guarda quem enviou, e a data não tem hora. O limite diário é uma contagem por conta, numa
+  tabela sem ligação com os envios. Não registre o usuário em logs desse fluxo. Logs de acesso do proxy e datas de
+  arquivo no bucket ainda permitiriam um cruzamento por quem opera o servidor.
+- Os metadados do PDF e o EXIF das fotos são removidos. **Nome, RA e nota escritos na página não são detectados.**
+- Os arquivos ficam na área privada (bucket `uploads`) até a decisão.
+- Limites: `app.exams.submissions.max-per-day` (5 por conta) e `max-pending` (200 na fila).
+
+As telas ainda não existem; ver [docs/front-envio-de-provas.md](docs/front-envio-de-provas.md).
 
 ### Testes
 

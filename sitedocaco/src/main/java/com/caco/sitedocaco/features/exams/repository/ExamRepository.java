@@ -20,6 +20,7 @@ import java.util.UUID;
 public interface ExamRepository extends JpaRepository<Exam, UUID> {
     List<Exam> findBySubjectSubjectCode(String subjectCode);
     List<Exam> findByYear(Integer year);
+    List<Exam> findByFileHash(String fileHash);
     boolean existsByType(ExamType type);
     List<Exam> findBySubject(Subject subject);
     Page<Exam> findBySubject(Subject subject, Pageable pageable);
