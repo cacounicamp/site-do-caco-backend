@@ -44,6 +44,9 @@ public interface ExamRepository extends JpaRepository<Exam, UUID> {
     @Query("SELECT DISTINCT e.year FROM Exam e WHERE e.year IS NOT NULL ORDER BY e.year DESC")
     List<Integer> findAllDistinctYears();
 
+    @Query("SELECT new com.caco.sitedocaco.features.exams.service.ExamCleanup$RemovedExam(e.id, e.fileUrl) FROM Exam e WHERE e.subject.subjectCode = :subjectCode")
+    List<com.caco.sitedocaco.features.exams.service.ExamCleanup.RemovedExam> findRemovedBySubject(@Param("subjectCode") String subjectCode);
+
     @Transactional
     @Modifying
     @Query("DELETE FROM Exam e WHERE e.subject.subjectCode = :subjectCode")

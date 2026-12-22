@@ -1,6 +1,6 @@
 package com.caco.sitedocaco.features.exams.controller;
 
-import com.caco.sitedocaco.features.exams.dto.request.ApproveExamSubmissionDTO;
+import com.caco.sitedocaco.features.exams.dto.request.ExamClassificationDTO;
 import com.caco.sitedocaco.features.exams.dto.response.ExamSubmissionDTO;
 import com.caco.sitedocaco.features.exams.entity.Exam;
 import com.caco.sitedocaco.features.exams.submission.ExamSubmissionModerationService;
@@ -46,7 +46,7 @@ public class ExamSubmissionAdminController {
 
     @PostMapping("/{id}/approve")
     @ResponseStatus(HttpStatus.CREATED)
-    public Exam approve(@PathVariable UUID id, @RequestBody ApproveExamSubmissionDTO dto) {
+    public Exam approve(@PathVariable UUID id, @RequestBody ExamClassificationDTO dto) {
         return moderation.approve(id, dto);
     }
 

@@ -113,7 +113,7 @@ Corpo com `message` em português, pronta para mostrar.
 
 | Status | Quando |
 |---|---|
-| 400 | regra ou validação (inclui limite diário e fila cheia) |
+| 400 | regra ou validação (limite diário, fila cheia, arquivo que já foi removido e bloqueado) |
 | 401 / 403 | sem login ou sem permissão |
 | 404 | o envio já foi aprovado ou recusado por outro admin: recarregue a fila |
 | 413 | arquivo grande demais |

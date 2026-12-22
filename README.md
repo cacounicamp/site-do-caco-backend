@@ -175,6 +175,29 @@ ainda não existem. Nada entra no banco de provas antes de um admin aprovar.
 
 As telas ainda não existem; ver [docs/front-envio-de-provas.md](docs/front-envio-de-provas.md).
 
+### Correções e denúncias de provas
+
+Estudantes logados pedem a **correção** da classificação de uma prova (disciplina, professor, tipo, ano) ou a sua
+**remoção**, sempre com uma explicação. Ao contrário dos envios, a pessoa **é identificada**, mas só para os admins.
+
+| Rota | Quem | O que faz |
+|---|---|---|
+| `POST /private/user/exam-reports` | estudante | denuncia (JSON) |
+| `GET /private/user/exam-reports/mine` | estudante | acompanha as suas, com a resposta do admin |
+| `DELETE /private/user/exam-reports/{id}` | estudante | retira uma ainda aberta |
+| `GET /admin/exam-reports` | admin | fila, agrupada por prova |
+| `POST /admin/exam-reports/exams/{examId}/apply-correction` | admin | aplica a correção e fecha as de correção |
+| `POST /admin/exam-reports/exams/{examId}/remove` | admin | apaga a prova **e o arquivo**, e fecha todas |
+| `POST /admin/exam-reports/{id}/dismiss` | admin | recusa uma denúncia, com resposta |
+
+- Apagar uma prova (por aqui, pelo admin de provas ou apagando a disciplina) apaga o arquivo e fecha as denúncias
+  abertas. A denúncia guarda um título da prova, para quem denunciou ainda ver a resposta depois.
+- `blockFile` na remoção impede que o mesmo PDF seja enviado de novo (por SHA-256). Só vale para provas que vieram de
+  envios de estudantes; as antigas não têm o hash.
+- Limites: uma denúncia aberta por pessoa, prova e tipo, e `app.exams.reports.max-per-day` (10).
+
+As telas ainda não existem; ver [docs/front-denuncias-de-provas.md](docs/front-denuncias-de-provas.md).
+
 ### Testes
 
 ```bash

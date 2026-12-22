@@ -26,6 +26,7 @@ public class ExamService {
     private final SubjectService subjectService;
     private final ProfessorService professorService;
     private final ExamTypeService examTypeService;
+    private final ExamCleanup cleanup;
 
     @Transactional
     public Exam createExam(CreateExamDTO dto) {
@@ -130,6 +131,7 @@ public class ExamService {
     public void deleteExam(UUID id) {
         Exam exam = getExamById(id);
         examRepository.delete(exam);
+        cleanup.afterRemoving(List.of(ExamCleanup.RemovedExam.of(exam)));
     }
 
     public List<ExamWithoutSubjectDTO> getExamsBySubjectCode(String subjectCode) {

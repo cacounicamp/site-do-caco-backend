@@ -3,6 +3,7 @@ package com.caco.sitedocaco.features.exams.submission;
 import com.caco.sitedocaco.features.exams.dto.request.SubmitExamDTO;
 import com.caco.sitedocaco.features.exams.entity.ExamSubmission;
 import com.caco.sitedocaco.features.exams.entity.ExamSubmissionQuota;
+import com.caco.sitedocaco.features.exams.repository.BlockedFileRepository;
 import com.caco.sitedocaco.features.exams.repository.ExamSubmissionQuotaRepository;
 import com.caco.sitedocaco.features.exams.repository.ExamSubmissionRepository;
 import com.caco.sitedocaco.features.exams.service.ExamTypeService;
@@ -38,6 +39,7 @@ public class ExamSubmissionService {
 
     private final ExamSubmissionRepository submissions;
     private final ExamSubmissionQuotaRepository quotas;
+    private final BlockedFileRepository blockedFiles;
     private final SubjectService subjects;
     private final ProfessorService professors;
     private final ExamTypeService types;
@@ -62,6 +64,9 @@ public class ExamSubmissionService {
         try {
             byte[] pdf = ExamPdf.from(dto.files());
             submission.setFileHash(hash(dto.files()));
+            if (blockedFiles.existsById(submission.getFileHash())) {
+                throw new BusinessRuleException("Este arquivo já foi removido do banco de provas e não pode ser enviado de novo.");
+            }
             key = files.put(storage, pdf);
             submission.setFileKey(key);
             submissions.save(submission);
@@ -107,13 +112,13 @@ public class ExamSubmissionService {
         return submission;
     }
 
-    static void checkYear(@Nullable Integer year) {
+    public static void checkYear(@Nullable Integer year) {
         if (year != null && (year < MIN_YEAR || year > LocalDate.now().getYear())) {
             throw new BusinessRuleException("Ano inválido. Se não souber, deixe em branco.");
         }
     }
 
-    static @Nullable String clean(@Nullable String text) {
+    public static @Nullable String clean(@Nullable String text) {
         if (text == null) return null;
         String cleaned = text.strip().replaceAll("\\s+", " ");
         return cleaned.isEmpty() ? null : cleaned;
