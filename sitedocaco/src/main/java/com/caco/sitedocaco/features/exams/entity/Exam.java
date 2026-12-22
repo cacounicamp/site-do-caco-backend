@@ -1,5 +1,6 @@
 package com.caco.sitedocaco.features.exams.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.jspecify.annotations.Nullable;
 import jakarta.persistence.*;
 import lombok.Data;
@@ -38,4 +39,9 @@ public class Exam {
 
     @Column(nullable = false)
     private String fileUrl;
+
+    /** SHA-256 do arquivo enviado por um estudante, para avisar de duplicatas. Vazio nas demais provas. */
+    @JsonIgnore
+    @Column(length = 64)
+    private @Nullable String fileHash;
 }

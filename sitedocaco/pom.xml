@@ -156,6 +156,13 @@
 			<version>0.4.21</version>
 		</dependency>
 
+		<!-- Limpeza e montagem dos PDFs de provas enviadas por estudantes -->
+		<dependency>
+			<groupId>org.apache.pdfbox</groupId>
+			<artifactId>pdfbox</artifactId>
+			<version>3.0.5</version>
+		</dependency>
+
 		<!-- Driver JDBC do PostgreSQL -->
 		<dependency>
 			<groupId>org.postgresql</groupId>

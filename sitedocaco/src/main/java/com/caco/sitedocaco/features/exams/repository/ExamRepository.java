@@ -20,6 +20,7 @@ import java.util.UUID;
 public interface ExamRepository extends JpaRepository<Exam, UUID> {
     List<Exam> findBySubjectSubjectCode(String subjectCode);
     List<Exam> findByYear(Integer year);
+    List<Exam> findByFileHash(String fileHash);
     boolean existsByType(ExamType type);
     List<Exam> findBySubject(Subject subject);
     Page<Exam> findBySubject(Subject subject, Pageable pageable);
@@ -42,6 +43,9 @@ public interface ExamRepository extends JpaRepository<Exam, UUID> {
 
     @Query("SELECT DISTINCT e.year FROM Exam e WHERE e.year IS NOT NULL ORDER BY e.year DESC")
     List<Integer> findAllDistinctYears();
+
+    @Query("SELECT new com.caco.sitedocaco.features.exams.service.ExamCleanup$RemovedExam(e.id, e.fileUrl) FROM Exam e WHERE e.subject.subjectCode = :subjectCode")
+    List<com.caco.sitedocaco.features.exams.service.ExamCleanup.RemovedExam> findRemovedBySubject(@Param("subjectCode") String subjectCode);
 
     @Transactional
     @Modifying

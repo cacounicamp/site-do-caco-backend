@@ -22,6 +22,7 @@ public class SubjectService {
 
     private final SubjectRepository subjectRepository;
     private final ExamRepository examRepository;
+    private final ExamCleanup cleanup;
 
     @Transactional
     public Subject createSubject(CreateSubjectDTO dto) {
@@ -67,6 +68,7 @@ public class SubjectService {
     @Transactional
     public void deleteSubject(String subjectCode) {
         Subject subject = getSubjectByCode(subjectCode);
+        cleanup.afterRemoving(examRepository.findRemovedBySubject(subject.getSubjectCode()));
         examRepository.deleteBySubjectSubjectCode(subject.getSubjectCode());
         subjectRepository.delete(subject);
     }
