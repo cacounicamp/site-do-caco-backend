@@ -58,13 +58,17 @@ public enum ImageKind implements FileKind {
         int width = image.getWidth();
         int height = image.getHeight();
 
+        checkDimensions(width, height);
+        checkAspectRatio(width, height);
+    }
+
+    /** Recusa imagens maiores do que o tipo permite. */
+    public void checkDimensions(int width, int height) {
         if (width > maxWidth || height > maxHeight) {
             throw new BusinessRuleException(String.format(
                     "Imagem '%s' excede dimensões máximas de %dx%d (recebido %dx%d).",
                     code, maxWidth, maxHeight, width, height));
         }
-
-        checkAspectRatio(width, height);
     }
 
     /** Recusa imagens fora da proporção do tipo (com 5% de tolerância). Tipos de proporção livre aceitam qualquer uma. */
@@ -100,8 +104,8 @@ public enum ImageKind implements FileKind {
                         "Não foi possível interpretar a imagem como formato válido.");
             }
             return image;
-        } catch (IOException e) {
-            throw new BusinessRuleException("Falha ao ler os bytes da imagem: " + e.getMessage());
+        } catch (IOException | IllegalArgumentException | IndexOutOfBoundsException e) {
+            throw new BusinessRuleException("Não foi possível interpretar a imagem como formato válido.");
         }
     }
 }

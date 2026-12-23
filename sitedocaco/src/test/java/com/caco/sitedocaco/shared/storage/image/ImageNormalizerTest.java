@@ -29,6 +29,20 @@ public class ImageNormalizerTest {
         assertThat(AVATAR.prepare(original)).isSameAs(original);
     }
 
+    /** 28000x28000 ocupariam 784 MB decodificados. */
+    @Test
+    void gifMinusculoComDimensoesEnormesEhRecusadoSemDecodificar() {
+        byte[] bomb = {
+                'G', 'I', 'F', '8', '9', 'a', 0x60, 0x6D, 0x60, 0x6D, (byte) 0x80, 0, 0, // 28000x28000, paleta de 2 cores
+                0, 0, 0, (byte) 0xFF, (byte) 0xFF, (byte) 0xFF,
+                0x2C, 0, 0, 0, 0, 0x60, 0x6D, 0x60, 0x6D, 0, 2, 2, 0x4C, 0x01, 0, 0x3B};
+
+        for (ImageKind kind : ImageKind.values()) {
+            assertThatThrownBy(() -> kind.prepare(new UploadRequest(kind, bomb, "foto.gif", "image/gif")))
+                    .isInstanceOf(BusinessRuleException.class).hasMessageContaining("28000x28000");
+        }
+    }
+
     @Test
     void fotoGrandeDemaisViraJpegQueCabe() {
         UploadRequest original = request(AVATAR, photo(3000, 3000), "jpg", "Minha Foto.JPG");
@@ -105,7 +119,7 @@ public class ImageNormalizerTest {
 
     @Test
     void gifNaoEhTocado() throws IOException {
-        UploadRequest gif = new UploadRequest(AVATAR, encode(photo(2000, 2000), "gif"), "animado.gif", "image/gif");
+        UploadRequest gif = new UploadRequest(AVATAR, encode(photo(500, 500), "gif"), "animado.gif", "image/gif");
 
         assertThat(AVATAR.prepare(gif)).isSameAs(gif);
     }

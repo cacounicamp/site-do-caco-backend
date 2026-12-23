@@ -54,7 +54,7 @@ guardadas (`ImageNormalizer`):
 - a rotação EXIF das fotos de celular é aplicada, e os metadados (como a localização GPS) são removidos;
 - se não couber nem no menor ajuste (qualidade 80% e metade do limite de dimensões), a imagem é recusada;
 - proporção fora do tipo continua sendo recusada, sem recorte automático: cortar é decisão de quem envia;
-- GIF não é alterado, e PDFs e anexos de formulário não são comprimidos.
+- GIF não é alterado, então precisa já caber nos limites do tipo; PDFs e anexos de formulário não são comprimidos.
 
 Arquivos acima de 30 MB, ou requisições acima de 60 MB, são barrados pelo servidor antes de chegar ao código
 (`spring.servlet.multipart.*`). O limite da requisição é maior que o do arquivo para caber várias fotos de uma prova.
