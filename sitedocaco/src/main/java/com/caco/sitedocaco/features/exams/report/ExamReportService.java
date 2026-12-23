@@ -25,7 +25,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
-/** O lado do estudante: denunciar uma prova, acompanhar as próprias denúncias e retirar uma ainda aberta. */
+/** O lado de estudantes: denunciar uma prova, acompanhar as próprias denúncias e retirar uma ainda aberta. */
 @Service
 @RequiredArgsConstructor
 public class ExamReportService {
@@ -128,7 +128,7 @@ public class ExamReportService {
         String newProfessor = ExamSubmissionService.clean(dto.newProfessorName());
         boolean noProfessor = Boolean.TRUE.equals(dto.noProfessor());
         if ((dto.professorId() != null ? 1 : 0) + (newProfessor != null ? 1 : 0) + (noProfessor ? 1 : 0) > 1) {
-            throw new BusinessRuleException("Sobre o professor, escolha só uma opção: um existente, um novo ou nenhum.");
+            throw new BusinessRuleException("Sobre o professorie, escolha só uma opção: um existente, um novo ou nenhum.");
         }
         if (dto.professorId() != null) report.setProfessorId(professors.getProfessorById(dto.professorId()).getId());
         report.setNewProfessorName(newProfessor);

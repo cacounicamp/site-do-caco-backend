@@ -10,7 +10,7 @@ import com.caco.sitedocaco.features.exams.submission.ExamChoices.Catalog;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-/** Monta a visão de uma denúncia, para quem a fez ou para os admins. */
+/** Monta a visão de uma denúncia, para quem a fez ou para admins. */
 @Component
 @RequiredArgsConstructor
 class ExamReportViews {

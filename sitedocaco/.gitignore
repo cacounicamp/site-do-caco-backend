@@ -36,3 +36,8 @@ application.properties
 /data/
 
 /structure_exports/**
+
+### Segredos: o .env de produção nunca vai para o Git (o .env.example, sim)
+.env
+.env.*
+!.env.example

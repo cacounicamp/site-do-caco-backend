@@ -36,7 +36,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** O lado do admin: a fila de denúncias agrupada por prova, a correção, a remoção e a recusa. */
+/** O lado de admins: a fila de denúncias agrupada por prova, a correção, a remoção e a recusa. */
 @Service
 @RequiredArgsConstructor
 public class ExamReportModerationService {
@@ -69,7 +69,7 @@ public class ExamReportModerationService {
     }
 
     /**
-     * Corrige a classificação da prova com os valores finais do admin, criando o que for novo, e dá por resolvidas as
+     * Corrige a classificação da prova com os valores finais definidos por admins, criando o que for novo, e dá por resolvidas as
      * denúncias de correção abertas dela. Pedidos de remoção continuam abertos.
      */
     @Transactional

@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Serve o PDF que espera moderação para quem tem a URL assinada, que só os admins recebem. */
+/** Serve o PDF que espera moderação para quem tem a URL assinada, que só admins recebem. */
 @Hidden
 @RestController
 @RequiredArgsConstructor

@@ -6,10 +6,10 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
-/** "Parecido o bastante para o admin olhar", não uma certeza. */
+/** "Parecido o bastante para a moderação olhar", não uma certeza. */
 final class SimilarNames {
 
-    private static final Set<String> IGNORED = Set.of("prof", "profa", "professor", "professora", "dr", "dra",
+    private static final Set<String> IGNORED = Set.of("prof", "profa", "professor", "professora", "professorie", "dr", "dra",
             "de", "da", "do", "das", "dos", "e");
 
     private SimilarNames() {

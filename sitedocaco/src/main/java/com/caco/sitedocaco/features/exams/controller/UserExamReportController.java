@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
 
-/** Pedidos de correção ou remoção de provas. A pessoa é identificada, para os admins e para acompanhar a resposta. */
+/** Pedidos de correção ou remoção de provas. A pessoa é identificada, para admins e para acompanhar a resposta. */
 @RestController
 @RequestMapping("/private/user/exam-reports")
 @RequiredArgsConstructor

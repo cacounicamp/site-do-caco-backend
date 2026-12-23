@@ -50,7 +50,7 @@ public class VideoTranscoder {
 
     public VideoTranscoder(@Value("${app.gallery.video.ffmpeg:ffmpeg}") String ffmpeg,
                            @Value("${app.gallery.video.ffprobe:ffprobe}") String ffprobe,
-                           @Value("${app.gallery.video.max-duration-seconds:180}") int maxDurationSeconds) {
+                           @Value("${app.gallery.video.max-duration-seconds:420}") int maxDurationSeconds) {
         this.ffmpeg = ffmpeg;
         this.ffprobe = ffprobe;
         this.maxDurationSeconds = maxDurationSeconds;
@@ -89,7 +89,7 @@ public class VideoTranscoder {
             }
         }
         if (durationOf(video, workDir) > maxDurationSeconds + 1) {
-            throw new InvalidVideoException("O vídeo é longo demais: o máximo é " + maxDurationSeconds + " segundos.");
+            throw new InvalidVideoException("O vídeo é longo demais: o máximo é " + describe(maxDurationSeconds) + ".");
         }
         int exit = run(workDir, List.of(ffmpeg, "-nostdin", "-y", "-v", "error", "-threads", "1", "-i", video.toString(),
                 "-frames:v", "1", "-vf", "scale=w='min(480,iw)':h=-2", "-q:v", "4", thumbnail.toString()));
@@ -97,6 +97,12 @@ public class VideoTranscoder {
             throw new InvalidVideoException("Não foi possível ler o vídeo enviado.");
         }
         return new Result(video, thumbnail);
+    }
+
+    /** "7 minutos", ou em segundos quando o limite configurado não é um número inteiro de minutos. */
+    private static String describe(int seconds) {
+        if (seconds % 60 != 0) return seconds + " segundos";
+        return seconds == 60 ? "1 minuto" : seconds / 60 + " minutos";
     }
 
     /** Se o vídeo já é H.264 de 8 bits com áudio AAC (ou sem áudio), em tamanho e bitrate razoáveis. */

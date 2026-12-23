@@ -39,6 +39,6 @@ public enum LocalUser {
         for (LocalUser user : values()) {
             if (user.alias.equals(alias)) return user.label;
         }
-        return "Usuário novo";
+        return "Conta nova";
     }
 }

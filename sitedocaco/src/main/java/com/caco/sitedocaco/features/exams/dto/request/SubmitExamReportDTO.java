@@ -24,8 +24,8 @@ public record SubmitExamReportDTO(
         @Nullable @Size(max = 20, message = "Código de disciplina longo demais") String newSubjectCode,
         @Nullable @Size(max = 120, message = "Nome de disciplina longo demais") String newSubjectName,
         @Nullable UUID professorId,
-        @Nullable @Size(max = 120, message = "Nome de professor longo demais") String newProfessorName,
-        /** A prova não deveria ter professor. */
+        @Nullable @Size(max = 120, message = "Nome de professorie longo demais") String newProfessorName,
+        /** A prova não deveria ter professorie. */
         @Nullable Boolean noProfessor,
         @Nullable UUID typeId,
         @Nullable @Size(max = 60, message = "Nome de tipo longo demais") String newTypeName,

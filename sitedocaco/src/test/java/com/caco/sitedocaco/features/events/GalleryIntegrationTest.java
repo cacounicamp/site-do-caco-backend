@@ -39,6 +39,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -54,7 +55,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class GalleryIntegrationTest {
 
-    // Usuários do seed, com perfil preenchido. O segundo estudante reaproveita a conta do editor.
+    // Contas do seed, com perfil preenchido. A segunda conta de estudante reaproveita a conta do editor.
     private static final RequestPostProcessor STUDENT = user("estudante@dac.unicamp.br").roles("STUDENT");
     private static final RequestPostProcessor OTHER = user("editor@dac.unicamp.br").roles("STUDENT");
     private static final RequestPostProcessor ADMIN = user("admin@dac.unicamp.br").roles("ADMIN");
@@ -330,6 +331,27 @@ class GalleryIntegrationTest {
                 .isEqualTo("1280,720");
     }
 
+    @Test
+    void videoDeSeteMinutosEhAceitoEMaisLongoEhRecusado() throws Exception {
+        assumeTrue(transcoder.isAvailable(), "precisa do ffmpeg instalado");
+
+        Path result = transcoder.transcode(longVideo(420), Files.createDirectory(dir.resolve("sete-minutos"))).video();
+        String duration = run("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", result.toString());
+        assertThat(Double.parseDouble(duration.trim())).as("não é cortado").isBetween(419.0, 421.0);
+
+        Path tooLong = longVideo(430);
+        Path workDir = Files.createDirectory(dir.resolve("longo-demais"));
+        assertThatThrownBy(() -> transcoder.transcode(tooLong, workDir)).hasMessageContaining("o máximo é 7 minutos");
+    }
+
+    /** Um quadro por segundo e imagem minúscula, para o teste ser rápido. */
+    private Path longVideo(int seconds) throws Exception {
+        Path file = dir.resolve("longo-" + seconds + ".mp4");
+        run("ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "testsrc=duration=" + seconds + ":size=64x64:rate=1",
+                "-c:v", "libx264", "-pix_fmt", "yuv420p", file.toString());
+        return file;
+    }
+
     private Path h264(String size) throws Exception {
         Path file = dir.resolve("h264-" + size + ".mp4");
         run("ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "testsrc=duration=1:size=" + size + ":rate=10",
@@ -390,8 +412,14 @@ class GalleryIntegrationTest {
     }
 
     @Test
+    void videoDeUmGigabyteEhAceito() throws Exception {
+        assumeTrue(transcoder.isAvailable(), "precisa do ffmpeg instalado");
+        startVideo(1024L * 1024 * 1024, "video/mp4").andExpect(status().isCreated());
+    }
+
+    @Test
     void videoGrandeDemaisOuDeFormatoEstranhoEhRecusadoAntesDoEnvio() throws Exception {
-        startVideo(10L * 1024 * 1024 * 1024, "video/mp4").andExpect(status().isBadRequest());
+        startVideo(1024L * 1024 * 1024 + 1, "video/mp4").andExpect(status().isBadRequest());
         startVideo(100, "application/x-msdownload").andExpect(status().isBadRequest());
     }
 

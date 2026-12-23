@@ -39,7 +39,7 @@ public class LocalOAuthController {
             page.append(link(redirectUri, state, user.alias, user.label));
         }
         String newAlias = "novo-" + UUID.randomUUID().toString().substring(0, 8);
-        page.append(link(redirectUri, state, newAlias, "Usuário novo (ainda sem formulário de perfil)"));
+        page.append(link(redirectUri, state, newAlias, "Conta nova (ainda sem formulário de perfil)"));
         return page.toString();
     }
 

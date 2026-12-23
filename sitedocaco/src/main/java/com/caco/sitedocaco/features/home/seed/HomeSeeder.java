@@ -48,7 +48,7 @@ class HomeSeeder implements LocalSeeder {
             "Assembleia **extraordinária** na quinta-feira, às 18h, no auditório.",
             "Os armários não renovados serão esvaziados no fim do mês.",
             "O Restaurante Universitário terá horário reduzido no feriado.",
-            "Inscrições para monitoria encerradas. Obrigado pela participação!",
+            "Inscrições para monitoria encerradas. Agradecemos a participação!",
             "Novo lote de moletons disponível para retirada.");
 
     private final BannerRepository banners;

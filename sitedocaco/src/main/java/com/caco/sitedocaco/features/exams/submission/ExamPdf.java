@@ -21,8 +21,8 @@ import java.util.*;
 import java.util.concurrent.Semaphore;
 
 /**
- * Transforma o que o estudante mandou num PDF sem nada que o identifique nos metadados. Não enxerga o que está
- * <i>escrito</i> nas páginas (nome, RA): isso é com o admin.
+ * Transforma o que a pessoa enviou num PDF sem nada que o identifique nos metadados. Não enxerga o que está
+ * <i>escrito</i> nas páginas (nome, RA): isso fica para a moderação.
  */
 final class ExamPdf {
 
