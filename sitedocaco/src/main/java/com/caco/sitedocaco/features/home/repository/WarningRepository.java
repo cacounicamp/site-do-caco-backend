@@ -13,6 +13,7 @@ import java.util.UUID;
 public interface WarningRepository extends JpaRepository<Warning, UUID> {
     // Ordenando por severidade (CRITICAL > HIGH > MEDIUM > LOW) e depois por data de início (mais recente primeiro)
     @Query("SELECT w FROM Warning w WHERE w.startsAt <= :now AND w.expiresAt > :now " +
-            "ORDER BY w.severityLevel DESC, w.startsAt DESC")
+            "ORDER BY CASE w.severityLevel WHEN 'CRITICAL' THEN 0 WHEN 'HIGH' THEN 1 WHEN 'MEDIUM' THEN 2 ELSE 3 END, " +
+            "w.startsAt DESC")
     List<Warning> findActiveWarnings(LocalDateTime now);
 }
