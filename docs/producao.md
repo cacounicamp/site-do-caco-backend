@@ -59,7 +59,8 @@ Bancos criados antes dele são reconhecidos e marcados como versão 1, sem recri
 
 1. Se produção está mais atrasada que isso, suba antes essa versão uma vez, para o Hibernate criar o que falta.
 2. Faça o backup.
-3. Suba a versão nova. A `V2` remove participações repetidas em eventos (fica a mais recente) e cria índices.
+3. Suba a versão nova. A `V2` remove participações repetidas em eventos (fica a mais recente) e cria índices. A
+   `V3` remove a contagem diária de envios de provas, que passou a ficar só em memória.
 
 Se faltar algo, a aplicação para com `Schema validation: missing table/column` em vez de subir com o banco errado.
 

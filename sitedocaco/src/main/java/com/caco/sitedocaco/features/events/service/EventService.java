@@ -118,16 +118,6 @@ public class EventService {
         return userEvents.map(userEvent -> EventSummaryDTO.fromEntity(userEvent.getEvent()));
     }
 
-    @Transactional(readOnly = true)
-    public UserEvent getUserEventDetails(UUID eventId, UUID userId) {
-        User user = userService.getUserById(userId);
-        Event event = eventRepository.findById(eventId)
-                .orElseThrow(() -> new ResourceNotFoundException("Evento não encontrado"));
-
-        return userEventRepository.findByUserAndEvent(user, event)
-                .orElseThrow(() -> new ResourceNotFoundException("Participação não encontrada"));
-    }
-
     // Sem @Transactional: em cliques simultâneos, quem perde a corrida tenta de novo numa transação nova e atualiza a
     // participação que a outra requisição acabou de gravar.
     public void saveEventForUser(UUID eventId, UUID userId, UserEvent.ParticipationStatus status) {

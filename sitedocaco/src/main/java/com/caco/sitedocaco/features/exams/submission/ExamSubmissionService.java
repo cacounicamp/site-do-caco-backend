@@ -2,9 +2,7 @@ package com.caco.sitedocaco.features.exams.submission;
 
 import com.caco.sitedocaco.features.exams.dto.request.SubmitExamDTO;
 import com.caco.sitedocaco.features.exams.entity.ExamSubmission;
-import com.caco.sitedocaco.features.exams.entity.ExamSubmissionQuota;
 import com.caco.sitedocaco.features.exams.repository.BlockedFileRepository;
-import com.caco.sitedocaco.features.exams.repository.ExamSubmissionQuotaRepository;
 import com.caco.sitedocaco.features.exams.repository.ExamSubmissionRepository;
 import com.caco.sitedocaco.features.exams.service.ExamTypeService;
 import com.caco.sitedocaco.features.exams.service.ProfessorService;
@@ -14,16 +12,11 @@ import com.caco.sitedocaco.shared.storage.staging.PrivateStorage;
 import com.caco.sitedocaco.shared.storage.StoredFiles;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.LocalDate;
@@ -39,17 +32,13 @@ public class ExamSubmissionService {
     private static final int MIN_YEAR = 1970;
 
     private final ExamSubmissionRepository submissions;
-    private final ExamSubmissionQuotaRepository quotas;
+    private final DailySubmissionLimit dailyLimit;
     private final BlockedFileRepository blockedFiles;
     private final SubjectService subjects;
     private final ProfessorService professors;
     private final ExamTypeService types;
     private final ExamSubmissionFiles files;
     private final StoredFiles storedFiles;
-    private final TransactionTemplate transaction;
-
-    @Value("${app.exams.submissions.max-per-day:5}")
-    private int maxPerDay;
 
     @Value("${app.exams.submissions.max-pending:200}")
     private int maxPending;
@@ -61,7 +50,7 @@ public class ExamSubmissionService {
         if (submissions.count() >= maxPending) {
             throw new BusinessRuleException("A fila de moderação está cheia. Tente novamente daqui a alguns dias.");
         }
-        String quota = reserve(userId);
+        LocalDate reservedOn = dailyLimit.reserve(userId);
         String key = null;
         try {
             byte[] pdf = ExamPdf.from(dto.files());
@@ -74,7 +63,7 @@ public class ExamSubmissionService {
             submissions.save(submission);
         } catch (RuntimeException | IOException e) {
             storedFiles.deletePrivateNow(key);
-            release(quota);
+            dailyLimit.release(userId, reservedOn);
             throw e;
         }
     }
@@ -124,34 +113,6 @@ public class ExamSubmissionService {
         if (text == null) return null;
         String cleaned = text.strip().replaceAll("\\s+", " ");
         return cleaned.isEmpty() ? null : cleaned;
-    }
-
-    // synchronized: o backend roda numa instância só, e assim dois envios simultâneos não furam o limite.
-    private synchronized String reserve(UUID userId) {
-        LocalDate today = LocalDate.now();
-        String id = userId + ":" + today;
-        return transaction.execute(status -> {
-            quotas.deleteBefore(today);
-            ExamSubmissionQuota quota = quotas.findById(id).orElseGet(() -> {
-                ExamSubmissionQuota created = new ExamSubmissionQuota();
-                created.setId(id);
-                created.setDay(today);
-                return created;
-            });
-            if (quota.getCount() >= maxPerDay) {
-                throw new BusinessRuleException("Você atingiu o limite de " + maxPerDay + " provas por dia. Volte amanhã.");
-            }
-            quota.setCount(quota.getCount() + 1);
-            quotas.save(quota);
-            return id;
-        });
-    }
-
-    private synchronized void release(String quotaId) {
-        transaction.executeWithoutResult(status -> quotas.findById(quotaId).ifPresent(quota -> {
-            quota.setCount(Math.max(0, quota.getCount() - 1));
-            quotas.save(quota);
-        }));
     }
 
     private static String hash(List<MultipartFile> uploaded) throws IOException {

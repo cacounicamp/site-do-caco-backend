@@ -51,13 +51,6 @@ public class UserEventController {
         return ResponseEntity.ok(events);
     }
 
-    @GetMapping("/{eventId}/details")
-    public ResponseEntity<UserEvent> getUserEventDetails(
-            @PathVariable UUID eventId) {
-        UserEvent userEvent = eventService.getUserEventDetails(eventId, userService.getCurrentUser().getId());
-        return ResponseEntity.ok(userEvent);
-    }
-
     @PutMapping("/{eventId}/status")
     public ResponseEntity<Void> updateParticipationStatus(
             @PathVariable UUID eventId,
