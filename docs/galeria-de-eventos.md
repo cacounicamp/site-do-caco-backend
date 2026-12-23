@@ -31,7 +31,7 @@ Enquanto o item está `PENDING`, `mediaUrl` e `thumbnailUrl` são URLs temporár
 
 **Fotos** (JPEG ou PNG) são sempre recodificadas, e os metadados, como a localização GPS, são descartados.
 
-**Vídeos** (MP4, MOV ou WebM, até 300 MB e 3 minutos) saem sempre em MP4 H.264, sem os metadados do original:
+**Vídeos** (MP4, MOV ou WebM, até 1 GB e 7 minutos) saem sempre em MP4 H.264, sem os metadados do original:
 
 - o que já vem em H.264 (8 bits, áudio AAC, até 1920 px e 20 Mbps) só é remontado, o que leva menos de um segundo;
 - o resto é reconvertido, **um vídeo por vez**, numa thread e com `nice -n 19`, para não atrapalhar o site. Um vídeo de um
@@ -54,6 +54,6 @@ Em produção, com o S3, é preciso:
 2. para o envio de vídeos, expor a API S3 para o navegador e definir `S3_PUBLIC_ENDPOINT` com esse endereço. Sem isso,
    fotos e links funcionam e o envio de vídeos responde que não está disponível;
 3. configurar CORS no bucket privado, permitindo `PUT` com o cabeçalho `Content-Type` a partir da origem do frontend;
-4. conferir se o proxy na frente do Garage aceita corpos de até 300 MB.
+4. conferir se o proxy na frente do Garage aceita corpos de até 1 GB.
 
 Detalhes do armazenamento em [armazenamento-de-arquivos.md](armazenamento-de-arquivos.md).

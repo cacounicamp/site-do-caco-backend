@@ -31,7 +31,7 @@ A aplicação espera um proxy na frente. Ele precisa:
 - enviar os cabeçalhos `X-Forwarded-*` (`server.forward-headers-strategy=native`), para a aplicação saber o endereço
   público e o protocolo;
 - servir o bucket público em `S3_PUBLIC_URL` (por exemplo, `/arquivos/*`);
-- aceitar corpos de até **60 MB** na API (várias fotos de uma prova) e de até **300 MB** no endereço da API S3 de
+- aceitar corpos de até **60 MB** na API (várias fotos de uma prova) e de até **1 GB** no endereço da API S3 de
   `S3_PUBLIC_ENDPOINT` (vídeos).
 
 ## Login com Google

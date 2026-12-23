@@ -63,7 +63,7 @@ public class GallerySubmissionService {
     @Value("${app.gallery.max-open-submissions-per-event:20}")
     private int maxOpenPerEvent;
 
-    @Value("${app.gallery.video.max-size-mb:300}")
+    @Value("${app.gallery.video.max-size-mb:1024}")
     private long maxVideoSizeMb;
 
     // Sem @Transactional de propósito: tratar a imagem é demorado e não deve segurar uma conexão do banco.
@@ -112,7 +112,7 @@ public class GallerySubmissionService {
             throw new BusinessRuleException("Formato de vídeo não aceito. Envie MP4, MOV ou WebM.");
         }
         if (dto.sizeBytes() > maxVideoSizeMb * 1024 * 1024) {
-            throw new BusinessRuleException("O vídeo excede o tamanho máximo de " + maxVideoSizeMb + "MB.");
+            throw new BusinessRuleException("O vídeo excede o tamanho máximo de " + describeMb(maxVideoSizeMb) + ".");
         }
         if (!transcoder.isAvailable()) {
             throw new BusinessRuleException("O envio de vídeos não está disponível neste servidor.");
@@ -213,6 +213,10 @@ public class GallerySubmissionService {
         item.setCaption(caption == null || caption.isBlank() ? null : caption.trim());
         item.setAnonymous(anonymous);
         return item;
+    }
+
+    private static String describeMb(long mb) {
+        return mb % 1024 == 0 ? mb / 1024 + " GB" : mb + " MB";
     }
 
     private static String extension(UploadRequest file) {
