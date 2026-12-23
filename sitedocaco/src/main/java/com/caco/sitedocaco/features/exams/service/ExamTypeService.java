@@ -32,13 +32,6 @@ public class ExamTypeService {
                 .orElseThrow(() -> new ResourceNotFoundException("Tipo de prova não encontrado."));
     }
 
-    /** Sem diferenciar maiúsculas: usado pela importação, que traz o nome do tipo. */
-    @Transactional(readOnly = true)
-    public ExamType getTypeByName(String name) {
-        return examTypeRepository.findByNameIgnoreCase(name)
-                .orElseThrow(() -> new ResourceNotFoundException("Tipo de prova não encontrado: " + name));
-    }
-
     @Transactional(readOnly = true)
     public List<ExamTypeDTO> list() {
         return examTypeRepository.findAllByOrderByDisplayOrderAscNameAsc().stream()

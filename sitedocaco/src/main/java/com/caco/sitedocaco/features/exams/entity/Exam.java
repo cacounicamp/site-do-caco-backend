@@ -11,14 +11,6 @@ import java.util.UUID;
 @Table
 @Data
 public class Exam {
-    /*
-    1. **`Exam`**
-        - `UUID id`
-        - `Subject subject` (Disciplina, ManyToOne)
-        - `Integer year`
-        - `ExamType type` (ManyToOne, cadastrado pelo admin)
-        - `String fileUrl`
-    */
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

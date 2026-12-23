@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.UUID;
 
 public interface RedemptionCodeRepository extends JpaRepository<RedemptionCode, String> {
-    boolean existsByCode(String code);
 
     List<RedemptionCode> findBySticker_Id(UUID stickerId);
 }

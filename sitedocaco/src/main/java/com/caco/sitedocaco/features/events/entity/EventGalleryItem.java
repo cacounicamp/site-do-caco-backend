@@ -16,13 +16,6 @@ import java.util.UUID;
 @Table
 @Data
 public class EventGalleryItem {
-    /*
-    2. **`EventGalleryItem`**
-        - `UUID id`
-        - `Event event` (ManyToOne)
-        - `String mediaUrl`
-        - `MediaType type` (Enum: `IMAGE`, `VIDEO`)
-    */
 
     public enum MediaType {
         IMAGE,

@@ -1,4 +1,3 @@
-// main/java/com.caco.sitedocaco.modules.exams.dto.request.CreateExamDTO.java
 package com.caco.sitedocaco.features.exams.dto.request;
 
 import jakarta.validation.constraints.NotNull;

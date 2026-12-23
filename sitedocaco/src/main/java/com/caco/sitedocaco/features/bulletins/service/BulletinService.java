@@ -30,28 +30,28 @@ public class BulletinService {
 
     @Transactional(readOnly = true)
     public List<BulletinSummaryDTO> getLatestBulletins(int limit) {
-        return bulletinRepository.findAllSummaries(PageRequest.of(0, limit)).map(this::toSummary).getContent();
+        return bulletinRepository.findAllSummaries(PageRequest.of(0, limit)).getContent();
     }
 
     @Transactional(readOnly = true)
     public Page<BulletinSummaryDTO> getAllBulletins(Pageable pageable) {
-        return bulletinRepository.findAllSummaries(pageable).map(this::toSummary);
+        return bulletinRepository.findAllSummaries(pageable);
     }
 
     @Transactional(readOnly = true)
     public BulletinDetailDTO getBulletinBySlug(String slug) {
-        return bulletinRepository.findDetailBySlug(slug).map(this::toDetail)
+        return bulletinRepository.findDetailBySlug(slug)
                 .orElseThrow(() -> new ResourceNotFoundException("Informe não encontrado: " + slug));
     }
 
     @Transactional(readOnly = true)
     public Page<BulletinSummaryDTO> getBulletinsByAuthor(UUID authorId, Pageable pageable) {
-        return bulletinRepository.findAllByAuthor(authorId, pageable).map(this::toSummary);
+        return bulletinRepository.findAllByAuthor(authorId, pageable);
     }
 
     @Transactional(readOnly = true)
     public BulletinDetailDTO getBulletinBySlugAndAuthor(String slug, UUID authorId) {
-        return bulletinRepository.findBySlugAndAuthor(slug, authorId).map(this::toDetail)
+        return bulletinRepository.findBySlugAndAuthor(slug, authorId)
                 .orElseThrow(() -> new ResourceNotFoundException("Informe não encontrado ou você não é o autor"));
     }
 
@@ -126,15 +126,5 @@ public class BulletinService {
                 bulletin.getContent(),
                 bulletin.getPublishDate()
         );
-    }
-
-    private BulletinSummaryDTO toSummary(BulletinSummaryDTO dto) {
-        return new BulletinSummaryDTO(dto.id(), dto.title(), dto.slug(),
-                dto.summary(), dto.publishDate());
-    }
-
-    private BulletinDetailDTO toDetail(BulletinDetailDTO dto) {
-        return new BulletinDetailDTO(dto.id(), dto.title(), dto.slug(),
-                dto.summary(), dto.content(), dto.publishDate());
     }
 }

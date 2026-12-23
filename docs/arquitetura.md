@@ -68,7 +68,10 @@ O `GlobalExceptionHandler` transforma exceções em respostas JSON no mesmo form
 | `ResourceNotFoundException` | `404` |
 | `BusinessRuleException` | `400`: regra de negócio violada, com mensagem para o usuário |
 | validação (`@Valid`) | `400`, listando campo e mensagem |
+| parâmetro ausente, ou de formato ou ordenação inválidos | `400` |
+| sem login, ou com token vencido, numa rota que exige login | `401` |
 | acesso negado | `403` |
+| conflito no banco (valor único repetido, alteração simultânea) | `409` |
 | arquivo grande demais | `413` |
 | qualquer outra | `500`, com mensagem genérica |
 

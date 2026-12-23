@@ -17,15 +17,6 @@ import java.util.UUID;
 public class User {
 
     public static final int MAX_USERNAME = 50;
-    /*
-    * 1. **`User`**
-        - `Long id` (PK, Identity)
-        - `String email` (Unique, Not Null)
-        - `String username` (Not Null)
-        - `String avatarUrl`
-        - `Role role` (Enum: `STUDENT`, `ADMIN`, `EDITOR`)
-        - `LocalDateTime createdAt`
-    */
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

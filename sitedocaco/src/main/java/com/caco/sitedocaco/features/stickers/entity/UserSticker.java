@@ -20,13 +20,6 @@ import java.util.UUID;
         }
 )
 public class UserSticker {
-    /*
-    1. **`UserSticker`**
-        - `UUID id`
-        - `User user` (ManyToOne)
-        - `Sticker sticker` (ManyToOne)
-        - `LocalDateTime obtainedAt`
-    */
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

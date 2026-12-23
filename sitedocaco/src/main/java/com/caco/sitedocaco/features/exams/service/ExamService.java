@@ -54,11 +54,6 @@ public class ExamService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Exam> getAllExams(Pageable pageable) {
-        return examRepository.findAll(pageable);
-    }
-
-    @Transactional(readOnly = true)
     public Page<Exam> getAllExams(Integer year, UUID professorId, UUID typeId, String subjectCode, Pageable pageable) {
         String normalizedSubjectCode = subjectCode == null ? null : subjectCode.trim().toUpperCase();
         return examRepository.findAllWithFilters(year, professorId, typeId, normalizedSubjectCode, pageable);
@@ -135,18 +130,6 @@ public class ExamService {
         Exam exam = getExamById(id);
         examRepository.delete(exam);
         cleanup.afterRemoving(List.of(ExamCleanup.RemovedExam.of(exam)));
-    }
-
-    public List<ExamWithoutSubjectDTO> getExamsBySubjectCode(String subjectCode) {
-        List<Exam> exams = examRepository.findBySubjectSubjectCode(subjectCode);
-        return exams.stream()
-                .map(exam -> new ExamWithoutSubjectDTO(
-                        exam.getId(),
-                        exam.getYear(),
-                        ExamTypeDTO.fromEntity(exam.getType()),
-                        exam.getFileUrl()
-                ))
-                .toList();
     }
 
     @Transactional(readOnly = true)

@@ -11,15 +11,6 @@ import java.util.UUID;
 @Table
 @Data
 public class Sticker {
-    /*
-    1. **`Sticker`**
-        - `UUID id`
-        - `String name`
-        - `String description`
-        - `String imageUrl`
-        - `Event originEvent` (ManyToOne Nullable)
-        - `LocalDateTime createdAt`
-    */
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

@@ -12,14 +12,6 @@ import java.util.UUID;
 @Data
 @Table
 public class Warning {
-    /*
-    2. `Warning` (Avisos)
-        - `UUID id`
-        - `String markdownText`
-        - `SeverityLevel severityLevel` (ENUM: LOW, MEDIUM, HIGH, CRITICAL) [default: MEDIUM]
-        - `LocalDateTime startsAt`
-        - `LocalDateTime expiresAt`
-    */
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
