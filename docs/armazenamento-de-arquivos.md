@@ -11,7 +11,6 @@ controller ou serviço.
 |---|---|---|
 | `local` | padrão no perfil `local` | disco, em `sitedocaco/data/uploads/`, servido em `/api/public/files/**` |
 | `s3` | padrão em produção | o S3 do CACo (Garage); ver [producao.md](producao.md) |
-| `imgbb` | legado | só lê `IMGBB_API_KEY`; não será mantido |
 
 No S3, o arquivo vai para `<tipo>/<uuid>.<extensão>` dentro do bucket, e a URL devolvida ao site é `S3_PUBLIC_URL` seguida
 dessa chave. Arquivos antigos, com URL do imgBB, continuam funcionando, mas a aplicação não os apaga.
@@ -22,7 +21,8 @@ Em todo provider, na mesma ordem (`AbstractFileStorage`):
 
 1. **prepara** o arquivo conforme o tipo (uma imagem grande demais é reduzida);
 2. **valida** (tamanho, formato, dimensões, proporção);
-3. **grava**.
+3. **grava**, com a extensão e o `Content-Type` decididos pelos primeiros bytes (`FileType`). O nome e o tipo informados
+   por quem envia são ignorados: senão, um arquivo aceito como PDF poderia ser servido como HTML no domínio do site.
 
 O que define as regras é um `FileKind`. Ao enviar algo novo, escolha o tipo certo ou crie um.
 
@@ -54,7 +54,7 @@ guardadas (`ImageNormalizer`):
 - a rotação EXIF das fotos de celular é aplicada, e os metadados (como a localização GPS) são removidos;
 - se não couber nem no menor ajuste (qualidade 80% e metade do limite de dimensões), a imagem é recusada;
 - proporção fora do tipo continua sendo recusada, sem recorte automático: cortar é decisão de quem envia;
-- GIF não é alterado, e PDFs e anexos de formulário não são comprimidos.
+- GIF não é alterado, então precisa já caber nos limites do tipo; PDFs e anexos de formulário não são comprimidos.
 
 Arquivos acima de 30 MB, ou requisições acima de 60 MB, são barrados pelo servidor antes de chegar ao código
 (`spring.servlet.multipart.*`). O limite da requisição é maior que o do arquivo para caber várias fotos de uma prova.
@@ -73,5 +73,15 @@ Quem usa isso hoje: [a galeria de eventos](galeria-de-eventos.md) e [as provas e
 ## Apagando arquivos
 
 Apague **depois** de o banco confirmar a mudança, nunca antes: se a transação falhar, o registro continua apontando para
-um arquivo que ainda existe. O padrão está em `GalleryFiles` e em `ExamCleanup` (apagam no `afterCommit`). Se o seu fluxo
-publica um arquivo e a transação pode falhar, desfaça a publicação no *rollback*.
+um arquivo que já não existe. O contrário também vale: um arquivo enviado durante uma transação desfeita ficaria sem dono.
+
+`StoredFiles` (em `shared/storage`) cuida dos dois casos. Num método `@Transactional`:
+
+```java
+banner.setImageUrl(files.store(dto.imageFile(), ImageKind.BANNER)); // apagado se houver rollback
+banner.setImageUrl(files.replace(banner.getImageUrl(), dto.imageFile(), ImageKind.BANNER)); // e o antigo sai no commit
+files.deletePublicAfterCommit(banner.getImageUrl()); // ao excluir o banner
+```
+
+Para arquivos privados há `deletePrivateAfterCommit` e `deletePrivateOnRollback`. URLs de fora do nosso armazenamento
+(YouTube, foto do Google) são ignoradas.

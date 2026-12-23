@@ -61,10 +61,11 @@ public class ProfessorService {
         Professor professor = getProfessorById(id);
 
         if (dto.name() != null && !dto.name().isBlank()) {
-            if (professorRepository.existsByName(dto.name().trim())) {
+            String name = dto.name().trim();
+            if (!name.equals(professor.getName()) && professorRepository.existsByName(name)) {
                 throw new BusinessRuleException("Já existe um professorie com este nome");
             }
-            professor.setName(dto.name().trim());
+            professor.setName(name);
         }
 
         return professorRepository.save(professor);

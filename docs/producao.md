@@ -15,13 +15,12 @@ segredos no repositório**, nem no `.env.example`.
 | `JWT_SECRET` | sim | segredo que assina os tokens; use um valor longo e aleatório |
 | `JWT_EXPIRATION` | não | validade do token, em milissegundos (padrão: 7 dias) |
 | `APP_BASE_URL` | recomendada | endereço público da API, **com o `/api`**. Monta as URLs de prévia da moderação; sem ela saem relativas (`/api/...`), o que só funciona com front e API no mesmo domínio |
-| `STORAGE_PROVIDER` | não | `s3` (padrão), `imgbb` ou `local` |
+| `STORAGE_PROVIDER` | não | `s3` (padrão) ou `local` |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET` | não | onde fica o S3 e o bucket público (padrões: `http://garage:3900`, `garage`, `publico`) |
 | `S3_ACCESS_KEY`, `S3_SECRET_KEY` | sim, com `s3` | chaves de acesso; **sem elas a aplicação não sobe** |
 | `S3_PUBLIC_URL` | não | endereço público dos arquivos do bucket (padrão `https://caco.ic.unicamp.br/arquivos`) |
 | `S3_PRIVATE_BUCKET` | não | bucket **sem acesso público**, para o que espera moderação (padrão `uploads`) |
 | `S3_PUBLIC_ENDPOINT` | não | API S3 vista pelo navegador, para o envio direto de vídeos; vazio desliga esse envio |
-| `IMGBB_API_KEY` | só com `imgbb` | legado |
 
 ## Proxy reverso
 
@@ -48,9 +47,21 @@ No Google Console, o URI de redirecionamento autorizado deve ser `https://<domí
 
 ## Banco de dados
 
-As tabelas são criadas e atualizadas pelo Hibernate (`ddl-auto=update`); não há Flyway. Mudanças que ele não faz
-sozinho, como renomear tabela ou coluna, exigem um script SQL, rodado uma vez, **com a aplicação parada**. Quem propõe a
-mudança descreve esse SQL no PR (ver [arquitetura.md](arquitetura.md#banco-de-dados)). Faça backup antes.
+As tabelas são criadas e alteradas pelas migrações do Flyway, que rodam sozinhas quando a aplicação sobe. Se uma falhar, a
+aplicação não sobe e a migração é desfeita. **Faça backup antes de cada deploy**: não há migração de volta. Como criar
+uma está em [arquitetura.md](arquitetura.md#banco-de-dados).
+
+### Primeiro deploy com o Flyway
+
+Bancos criados antes dele são reconhecidos e marcados como versão 1, sem recriar nada. Para isso, o banco precisa estar
+**como a última versão sem Flyway o deixava** (commit `683a04a`).
+
+1. Se produção está mais atrasada que isso, suba antes essa versão uma vez, para o Hibernate criar o que falta.
+2. Faça o backup.
+3. Suba a versão nova. A `V2` remove participações repetidas em eventos (fica a mais recente) e cria índices. A
+   `V3` remove a contagem diária de envios de provas, que passou a ficar só em memória.
+
+Se faltar algo, a aplicação para com `Schema validation: missing table/column` em vez de subir com o banco errado.
 
 ## Container
 
@@ -64,6 +75,6 @@ mesmo.
 
 ## Antes de subir um deploy novo
 
-- Algum PR do deploy mudou o banco de um jeito que o Hibernate não resolve? Rode o SQL descrito nele, antes.
+- Há migração nova em `db/migration`? Leia o que ela faz e confira se o backup está em dia.
 - Surgiu variável nova? Ela está no `.env` do servidor e no `.env.example`?
 - Rotas novas de upload? O proxy aceita o tamanho?

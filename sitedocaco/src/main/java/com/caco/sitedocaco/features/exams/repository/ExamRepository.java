@@ -1,9 +1,9 @@
-// main/java/com.caco.sitedocaco.modules.exams.repository.ExamRepository.java
 package com.caco.sitedocaco.features.exams.repository;
 
 import com.caco.sitedocaco.features.exams.entity.ExamType;
 import com.caco.sitedocaco.features.exams.entity.Exam;
 import com.caco.sitedocaco.features.exams.entity.Subject;
+import com.caco.sitedocaco.features.exams.service.ExamCleanup;
 import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,7 +19,6 @@ import java.util.UUID;
 @Repository
 public interface ExamRepository extends JpaRepository<Exam, UUID> {
     List<Exam> findBySubjectSubjectCode(String subjectCode);
-    List<Exam> findByYear(Integer year);
     List<Exam> findByFileHash(String fileHash);
     boolean existsByType(ExamType type);
     List<Exam> findBySubject(Subject subject);
@@ -45,7 +44,7 @@ public interface ExamRepository extends JpaRepository<Exam, UUID> {
     List<Integer> findAllDistinctYears();
 
     @Query("SELECT new com.caco.sitedocaco.features.exams.service.ExamCleanup$RemovedExam(e.id, e.fileUrl) FROM Exam e WHERE e.subject.subjectCode = :subjectCode")
-    List<com.caco.sitedocaco.features.exams.service.ExamCleanup.RemovedExam> findRemovedBySubject(@Param("subjectCode") String subjectCode);
+    List<ExamCleanup.RemovedExam> findRemovedBySubject(@Param("subjectCode") String subjectCode);
 
     @Transactional
     @Modifying

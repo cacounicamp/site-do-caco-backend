@@ -2,6 +2,7 @@ package com.caco.sitedocaco.infrastructure.storage.s3;
 
 import com.caco.sitedocaco.shared.storage.StoredFile;
 import com.caco.sitedocaco.shared.storage.UploadRequest;
+import com.caco.sitedocaco.shared.storage.kind.DocumentKind;
 import com.caco.sitedocaco.shared.storage.kind.ImageKind;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,6 +24,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -101,6 +103,20 @@ class S3FileStorageTest {
         ArgumentCaptor<PutObjectRequest> put = ArgumentCaptor.forClass(PutObjectRequest.class);
         verify(s3).putObject(put.capture(), any(RequestBody.class));
         assertThat(put.getValue().key()).doesNotContain("passwd").doesNotContain("..");
+    }
+
+    /** Um PDF pode carregar HTML no meio; servido como text/html, rodaria scripts no domínio do site. */
+    @Test
+    void tipoVemDoConteudoENaoDoQueOClienteInforma() {
+        byte[] content = "%PDF-1.4 <script>alert(1)</script>".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        storage.store(new UploadRequest(DocumentKind.EXAM_PDF, content, "prova.pdf", "text/html"));
+        storage.store(new UploadRequest(ImageKind.FREE, pngBytes(), "foto.html", "image/svg+xml"));
+
+        ArgumentCaptor<PutObjectRequest> put = ArgumentCaptor.forClass(PutObjectRequest.class);
+        verify(s3, times(2)).putObject(put.capture(), any(RequestBody.class));
+        assertThat(put.getAllValues()).extracting(PutObjectRequest::contentType).containsExactly("application/pdf", "image/png");
+        assertThat(put.getAllValues().get(0).key()).endsWith(".pdf");
+        assertThat(put.getAllValues().get(1).key()).endsWith(".png");
     }
 
     @Test

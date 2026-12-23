@@ -45,7 +45,7 @@ Cada funcionalidade é um pacote em `sitedocaco/src/main/java/com/caco/sitedocac
 | `upload` | envio de imagens pelo painel admin |
 
 O código compartilhado fica em `shared/` (segurança, erros, armazenamento de arquivos) e as integrações externas
-(S3, disco, imgBB) em `infrastructure/`. A organização completa e as convenções estão em
+(S3 e disco) em `infrastructure/`. A organização completa e as convenções estão em
 [docs/arquitetura.md](docs/arquitetura.md).
 
 ## Testes

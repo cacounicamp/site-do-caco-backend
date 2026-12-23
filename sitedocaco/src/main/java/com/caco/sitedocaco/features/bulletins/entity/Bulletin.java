@@ -18,16 +18,6 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Bulletin {
-    /*
-    3. **`Bulletin`**
-        - `UUID id`
-        - `String title`
-        - `String slug` (Unique, indexado)
-        - `String summary` (Max 255 chars)
-        - `String content` (TEXT/CLOB - Markdown)
-        - `User author` (ManyToOne)
-        - `LocalDateTime publishDate`
-    */
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -42,7 +32,7 @@ public class Bulletin {
     @Column(length = 255)
     private String summary;
 
-    @Column(length = Length.LONG32) // longtext no MySQL e text no PostgreSQL; com @Lob virava oid
+    @Column(length = Length.LONG32) // vira text no PostgreSQL; com @Lob virava oid
     private String content;
 
     @ManyToOne

@@ -9,6 +9,7 @@ import com.caco.sitedocaco.features.exams.entity.Professor;
 import com.caco.sitedocaco.features.exams.entity.Subject;
 import com.caco.sitedocaco.shared.exception.ResourceNotFoundException;
 import com.caco.sitedocaco.features.exams.repository.ExamRepository;
+import com.caco.sitedocaco.shared.storage.StoredFiles;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -27,6 +28,7 @@ public class ExamService {
     private final ProfessorService professorService;
     private final ExamTypeService examTypeService;
     private final ExamCleanup cleanup;
+    private final StoredFiles files;
 
     @Transactional
     public Exam createExam(CreateExamDTO dto) {
@@ -49,11 +51,6 @@ public class ExamService {
     @Transactional(readOnly = true)
     public List<Exam> getAllExams() {
         return examRepository.findAll();
-    }
-
-    @Transactional(readOnly = true)
-    public Page<Exam> getAllExams(Pageable pageable) {
-        return examRepository.findAll(pageable);
     }
 
     @Transactional(readOnly = true)
@@ -120,7 +117,8 @@ public class ExamService {
             exam.setType(examTypeService.getType(dto.typeId()));
         }
 
-        if (dto.fileUrl() != null) {
+        if (dto.fileUrl() != null && !dto.fileUrl().equals(exam.getFileUrl())) {
+            files.deletePublicAfterCommit(exam.getFileUrl());
             exam.setFileUrl(dto.fileUrl());
         }
 
@@ -132,18 +130,6 @@ public class ExamService {
         Exam exam = getExamById(id);
         examRepository.delete(exam);
         cleanup.afterRemoving(List.of(ExamCleanup.RemovedExam.of(exam)));
-    }
-
-    public List<ExamWithoutSubjectDTO> getExamsBySubjectCode(String subjectCode) {
-        List<Exam> exams = examRepository.findBySubjectSubjectCode(subjectCode);
-        return exams.stream()
-                .map(exam -> new ExamWithoutSubjectDTO(
-                        exam.getId(),
-                        exam.getYear(),
-                        ExamTypeDTO.fromEntity(exam.getType()),
-                        exam.getFileUrl()
-                ))
-                .toList();
     }
 
     @Transactional(readOnly = true)

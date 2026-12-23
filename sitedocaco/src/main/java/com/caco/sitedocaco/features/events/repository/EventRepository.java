@@ -17,6 +17,8 @@ import java.util.UUID;
 public interface EventRepository extends JpaRepository<Event, UUID> {
     Optional<Event> findBySlug(String slug);
 
+    boolean existsBySlug(String slug);
+
     boolean existsByLocation(Location location);
 
     // Eventos futuros e em andamento (ordenados por mais próximo)

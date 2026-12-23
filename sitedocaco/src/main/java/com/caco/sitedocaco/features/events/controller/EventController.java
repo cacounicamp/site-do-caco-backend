@@ -14,6 +14,9 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.time.LocalDate;
 import java.util.UUID;
@@ -21,7 +24,8 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/public/events")
 @RequiredArgsConstructor
-@RateLimit
+// Por IP para quem não fez login: a rede da Unicamp inteira pode aparecer como um IP só.
+@RateLimit(capacity = 300, refillTokens = 300)
 public class EventController {
 
     private final EventService eventService;
@@ -43,21 +47,15 @@ public class EventController {
 
     @GetMapping("/{eventId}")
     public ResponseEntity<EventResponseDTO> getEventById(
-            @PathVariable UUID eventId,
-            @RequestAttribute(value = "userId", required = false) UUID userId) {
-        EventResponseDTO event = eventService.getEventById(eventId, userId);
+            @PathVariable UUID eventId) {
+        EventResponseDTO event = eventService.getEventById(eventId, currentUserId());
         return ResponseEntity.ok(event);
     }
 
     @GetMapping("/slug/{slug}")
     public ResponseEntity<EventResponseDTO> getEventBySlug(
             @PathVariable String slug) {
-        UUID userId = null;
-        try{
-            userId = userService.getCurrentUser().getId();
-        } catch (Exception e){} // Se não tiver usuário autenticado, userId permanece null
-
-        EventResponseDTO event = eventService.getEventBySlug(slug, userId);
+        EventResponseDTO event = eventService.getEventBySlug(slug, currentUserId());
         return ResponseEntity.ok(event);
     }
 
@@ -83,5 +81,12 @@ public class EventController {
 
         Page<EventSummaryDTO> events = eventService.getEventsByMonthWithMargin(year, month, pageable);
         return ResponseEntity.ok(events);
+    }
+
+    /** {@code null} para quem não fez login. */
+    private UUID currentUserId() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication == null || authentication instanceof AnonymousAuthenticationToken
+                ? null : userService.getCurrentUser().getId();
     }
 }

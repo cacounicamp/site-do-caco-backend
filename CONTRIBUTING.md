@@ -45,7 +45,7 @@ Um assunto por commit. Se precisar de mais contexto, escreva no corpo da mensage
 - o que mudou e **por quê**, com a Issue relacionada (`Fecha #123`);
 - como testar, se não for óbvio;
 - o impacto no **frontend**, se a API mudou (rota, campo novo ou removido, regra nova);
-- o **SQL de migração**, se o Hibernate não consegue aplicar a mudança sozinho (renomear ou remover coluna, por exemplo).
+- o que faz a **migração do banco**, se houver uma, e se ela apaga ou altera dados que já existem.
   Veja [Banco de dados](docs/arquitetura.md#banco-de-dados).
 
 **No código:**
@@ -53,6 +53,7 @@ Um assunto por commit. Se precisar de mais contexto, escreva no corpo da mensage
 - [ ] `./mvnw test` passa;
 - [ ] o comportamento novo tem teste, e um bug corrigido tem um teste que o reproduz;
 - [ ] a rota nova tem o prefixo certo, `@PreAuthorize` e, se grava dados, `@RateLimit`;
+- [ ] se mudou uma entidade, a migração está em `db/migration`;
 - [ ] se mexeu em consultas ou entidades, funciona em **SQLite e PostgreSQL**;
 - [ ] uma funcionalidade nova tem dados de exemplo (`LocalSeeder`), para o ambiente local mostrá-la;
 - [ ] a documentação afetada foi atualizada (o README e a pasta [docs/](docs/));

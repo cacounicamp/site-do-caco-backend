@@ -6,9 +6,8 @@ import com.caco.sitedocaco.features.home.dto.response.BannerDTO;
 import com.caco.sitedocaco.features.home.entity.Banner;
 import com.caco.sitedocaco.shared.exception.ResourceNotFoundException;
 import com.caco.sitedocaco.features.home.repository.BannerRepository;
-import com.caco.sitedocaco.shared.storage.FileStorage;
-import com.caco.sitedocaco.shared.storage.UploadRequest;
 import com.caco.sitedocaco.shared.storage.kind.ImageKind;
+import com.caco.sitedocaco.shared.storage.StoredFiles;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,7 +21,7 @@ import java.util.UUID;
 public class BannerService {
 
     private final BannerRepository bannerRepository;
-    private final FileStorage fileStorage;
+    private final StoredFiles files;
 
     @Transactional(readOnly = true)
     public List<BannerDTO> getActiveBanners() {
@@ -46,8 +45,7 @@ public class BannerService {
 
         // Fazer upload da imagem
         if (dto.imageFile() != null && !dto.imageFile().isEmpty()) {
-            String imageUrl = fileStorage.store(UploadRequest.of(dto.imageFile(), ImageKind.BANNER)).url();
-            banner.setImageUrl(imageUrl);
+            banner.setImageUrl(files.store(dto.imageFile(), ImageKind.BANNER));
         }
 
         banner.setTargetLink(dto.targetLink());
@@ -69,9 +67,7 @@ public class BannerService {
 
         // Atualizar imagem se fornecida
         if (dto.imageFile() != null && !dto.imageFile().isEmpty()) {
-            String imageUrl = fileStorage.store(UploadRequest.of(dto.imageFile(), ImageKind.BANNER)).url();
-            fileStorage.delete(banner.getImageUrl()); // Deletes before replacing.
-            banner.setImageUrl(imageUrl);
+            banner.setImageUrl(files.replace(banner.getImageUrl(), dto.imageFile(), ImageKind.BANNER));
         }
 
         if (dto.targetLink() != null) banner.setTargetLink(dto.targetLink());
@@ -95,7 +91,10 @@ public class BannerService {
 
     @Transactional
     public void deleteBanner(UUID id) {
-        bannerRepository.deleteById(id);
+        bannerRepository.findById(id).ifPresent(banner -> {
+            files.deletePublicAfterCommit(banner.getImageUrl());
+            bannerRepository.delete(banner);
+        });
     }
 
     /**

@@ -17,6 +17,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/private/user/events")
@@ -31,7 +32,7 @@ public class UserEventController {
     @PostMapping("/{eventId}/save")
     public ResponseEntity<Void> saveEvent(
             @PathVariable UUID eventId,
-            @RequestBody SaveEventRequestDTO dto) {
+            @Valid @RequestBody SaveEventRequestDTO dto) {
         eventService.saveEventForUser(eventId, userService.getCurrentUser().getId(), dto.status());
         return ResponseEntity.ok().build();
     }
@@ -48,13 +49,6 @@ public class UserEventController {
             @ParameterObject @PageableDefault(size = 10, sort = "savedAt", direction = Sort.Direction.DESC) Pageable pageable) {
         Page<EventSummaryDTO> events = eventService.getUserSavedEvents(userService.getCurrentUser().getId(), pageable);
         return ResponseEntity.ok(events);
-    }
-
-    @GetMapping("/{eventId}/details")
-    public ResponseEntity<UserEvent> getUserEventDetails(
-            @PathVariable UUID eventId) {
-        UserEvent userEvent = eventService.getUserEventDetails(eventId, userService.getCurrentUser().getId());
-        return ResponseEntity.ok(userEvent);
     }
 
     @PutMapping("/{eventId}/status")

@@ -25,7 +25,7 @@ import java.util.UUID;
 @RequestMapping("/editor/bulletins")
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('EDITOR')")
-@RateLimit(capacity = 20, refillTokens = 20)
+@RateLimit(capacity = 120, refillTokens = 120)
 public class BulletinEditorController {
 
     private final BulletinService bulletinService;
@@ -58,7 +58,7 @@ public class BulletinEditorController {
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<BulletinDetailDTO> updateBulletin(
             @PathVariable UUID id,
-            @ModelAttribute UpdateBulletinDTO dto) {
+            @ModelAttribute @Valid UpdateBulletinDTO dto) {
         UUID userId = userService.getCurrentUser().getId();
         return ResponseEntity.ok(bulletinService.updateBulletin(id, dto, userId, false));
     }

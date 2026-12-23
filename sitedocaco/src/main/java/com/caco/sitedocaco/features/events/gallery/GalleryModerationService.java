@@ -11,6 +11,7 @@ import com.caco.sitedocaco.features.events.repository.GalleryReportRepository;
 import com.caco.sitedocaco.shared.exception.BusinessRuleException;
 import com.caco.sitedocaco.shared.exception.ResourceNotFoundException;
 import com.caco.sitedocaco.shared.storage.staging.PrivateStorage;
+import com.caco.sitedocaco.shared.storage.StoredFiles;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.domain.Page;
@@ -31,12 +32,12 @@ public class GalleryModerationService {
     private final EventGalleryItemRepository items;
     private final GalleryReportRepository reports;
     private final ObjectProvider<PrivateStorage> privateStorage;
-    private final GalleryFiles files;
+    private final StoredFiles files;
     private final GalleryPreviews previews;
     private final TransactionTemplate transaction;
 
     public GalleryModerationService(EventGalleryItemRepository items, GalleryReportRepository reports,
-                                    ObjectProvider<PrivateStorage> privateStorage, GalleryFiles files,
+                                    ObjectProvider<PrivateStorage> privateStorage, StoredFiles files,
                                     GalleryPreviews previews, PlatformTransactionManager transactionManager) {
         this.items = items;
         this.reports = reports;

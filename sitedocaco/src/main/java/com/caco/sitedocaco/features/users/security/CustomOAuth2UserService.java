@@ -44,6 +44,15 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
             ));
         }
 
+        // Só recusa quando o Google diz que não: o campo pode não vir.
+        if (Boolean.FALSE.equals(oAuth2User.getAttribute("email_verified"))) {
+            throw new OAuth2AuthenticationException(new OAuth2Error(
+                    "unverified_email",
+                    "O e-mail da conta Google ainda não foi verificado.",
+                    null
+            ));
+        }
+
         if (!email.endsWith("@dac.unicamp.br")) {
             OAuth2Error oauth2Error = new OAuth2Error(
                     "invalid_domain",
@@ -61,12 +70,18 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         if (userOptional.isEmpty()) {
             User user = new User();
             user.setEmail(email);
-            user.setUsername(name);
+            user.setUsername(displayName(name, email));
             user.setAvatarUrl(avatarUrl);
             user.setRole(Role.STUDENT); // Padrão
             user.setCreatedAt(LocalDateTime.now());
             userRepository.save(user);
         }
 
+    }
+
+    /** O nome do Google não tem limite, mas a coluna tem; sem nome, vale o começo do e-mail. */
+    private static String displayName(String name, String email) {
+        String chosen = name == null || name.isBlank() ? email.substring(0, email.indexOf('@')) : name.strip();
+        return chosen.length() <= User.MAX_USERNAME ? chosen : chosen.substring(0, User.MAX_USERNAME).strip();
     }
 }

@@ -1,7 +1,7 @@
 package com.caco.sitedocaco.features.exams;
 
-import com.caco.sitedocaco.features.exams.repository.ExamSubmissionQuotaRepository;
 import com.caco.sitedocaco.features.exams.repository.ExamSubmissionRepository;
+import com.caco.sitedocaco.features.exams.submission.DailySubmissionLimit;
 import com.jayway.jsonpath.JsonPath;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -63,12 +63,12 @@ class ExamSubmissionIntegrationTest {
 
     @Autowired MockMvc mvc;
     @Autowired ExamSubmissionRepository submissions;
-    @Autowired ExamSubmissionQuotaRepository quotas;
+    @Autowired DailySubmissionLimit dailyLimit;
 
     @AfterEach
     void clean() {
         submissions.findAll().forEach(s -> mvcDelete(s.getId().toString())); // apaga os arquivos também
-        quotas.deleteAll();
+        dailyLimit.clear();
     }
 
     @Test

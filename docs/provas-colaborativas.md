@@ -18,8 +18,8 @@ ainda não existem. Admins conferem, padronizam os nomes e aprovam.
 
 - **Nada é criado antes da aprovação.** Disciplina, professorie e tipo sugeridos ficam como texto no envio. Ao aprovar, a
   pessoa admin manda os valores finais, e tudo é criado numa transação só: ou tudo, ou nada.
-- **Anonimato:** o envio não guarda quem enviou, e a data não tem hora. O limite diário é uma contagem por conta, numa
-  tabela sem ligação com os envios. **Não registre o usuário em logs desse fluxo.** Os logs de acesso do proxy e as datas
+- **Anonimato:** o envio não guarda quem enviou, e a data não tem hora. O limite diário é uma contagem por conta só em
+  memória, que recomeça quando a aplicação reinicia: no banco, ela revelaria quem enviou em cada dia. **Não registre o usuário em logs desse fluxo.** Os logs de acesso do proxy e as datas
   dos arquivos no bucket ainda permitiriam um cruzamento por quem opera o servidor.
 - **Metadados:** os do PDF e o EXIF das fotos são removidos. **Nome, RA e nota escritos na página não são detectados**:
   quem confere é a moderação.

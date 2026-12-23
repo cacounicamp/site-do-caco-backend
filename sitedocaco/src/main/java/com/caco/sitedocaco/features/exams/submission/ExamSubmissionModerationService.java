@@ -11,6 +11,7 @@ import com.caco.sitedocaco.features.exams.repository.ExamRepository;
 import com.caco.sitedocaco.features.exams.repository.ExamSubmissionRepository;
 import com.caco.sitedocaco.features.exams.service.ExamService;
 import com.caco.sitedocaco.shared.exception.ResourceNotFoundException;
+import com.caco.sitedocaco.shared.storage.StoredFiles;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -36,6 +37,7 @@ public class ExamSubmissionModerationService {
     private final ExamChoices choices;
     private final ExamClassifications classifications;
     private final ExamSubmissionFiles files;
+    private final StoredFiles storedFiles;
 
     /** Os mais antigos primeiro. */
     @Transactional(readOnly = true)
@@ -57,8 +59,9 @@ public class ExamSubmissionModerationService {
         ExamSubmission submission = find(id);
         String old = submission.getFileKey();
         String key = files.put(files.storage(), ExamPdf.from(uploaded));
+        storedFiles.deletePrivateOnRollback(key);
         submission.setFileKey(key);
-        files.deletePrivateAfterCommit(old);
+        storedFiles.deletePrivateAfterCommit(old);
         return describe(submission, choices.catalog());
     }
 
@@ -78,7 +81,7 @@ public class ExamSubmissionModerationService {
         Exam exam = examService.createExam(
                 new CreateExamDTO(subjectCode, professorId, dto.year(), typeId, files.publish(key)));
         exam.setFileHash(hash);
-        files.deletePrivateAfterCommit(key);
+        storedFiles.deletePrivateAfterCommit(key);
         return exam;
     }
 
@@ -86,7 +89,7 @@ public class ExamSubmissionModerationService {
     public void reject(UUID id) {
         String key = find(id).getFileKey();
         if (submissions.claim(id) == 0) throw notFound();
-        files.deletePrivateAfterCommit(key);
+        storedFiles.deletePrivateAfterCommit(key);
     }
 
     private ExamSubmissionDTO describe(ExamSubmission s, ExamChoices.Catalog catalog) {

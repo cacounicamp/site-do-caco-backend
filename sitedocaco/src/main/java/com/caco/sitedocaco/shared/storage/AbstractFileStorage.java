@@ -10,9 +10,13 @@ public abstract class AbstractFileStorage implements FileStorage {
     public final StoredFile store(UploadRequest request) throws StorageException {
         UploadRequest prepared = request.kind().prepare(request);
         prepared.kind().validate(prepared);
-        return upload(prepared);
+        return upload(prepared, FileType.of(prepared.content(), prepared.originalFilename()));
     }
 
-    /** Grava um arquivo já adaptado e validado. */
-    protected abstract StoredFile upload(UploadRequest request) throws StorageException;
+    /**
+     * Grava um arquivo já adaptado e validado.
+     *
+     * @param type o tipo verdadeiro do arquivo. Use este, e não o nome nem o tipo informados na requisição
+     */
+    protected abstract StoredFile upload(UploadRequest request, FileType type) throws StorageException;
 }

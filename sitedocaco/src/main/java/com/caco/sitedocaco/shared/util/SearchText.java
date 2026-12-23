@@ -5,7 +5,7 @@ import java.util.Locale;
 
 /**
  * Comparação de texto para buscas, sem diferenciar acentos nem maiúsculas. É feita em Java, e não no banco,
- * porque MySQL e SQLite tratam acentos de formas diferentes.
+ * porque PostgreSQL e SQLite tratam acentos de formas diferentes.
  */
 public final class SearchText {
 

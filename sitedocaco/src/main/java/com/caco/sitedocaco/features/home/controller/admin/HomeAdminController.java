@@ -27,7 +27,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/admin")
 @RequiredArgsConstructor
-@RateLimit(capacity = 30, refillTokens = 30)
+@RateLimit(capacity = 120, refillTokens = 120)
 public class HomeAdminController {
 
     private final BannerService bannerService;

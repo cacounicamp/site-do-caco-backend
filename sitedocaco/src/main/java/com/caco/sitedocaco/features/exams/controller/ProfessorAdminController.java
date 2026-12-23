@@ -18,7 +18,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/admin/professors")
 @RequiredArgsConstructor
-@RateLimit(capacity = 30, refillTokens = 30)
+@RateLimit(capacity = 120, refillTokens = 120)
 @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
 public class ProfessorAdminController {
 
@@ -46,7 +46,7 @@ public class ProfessorAdminController {
     @PutMapping("/{id}")
     public ResponseEntity<Professor> updateProfessor(
             @PathVariable UUID id,
-            @RequestBody UpdateProfessorDTO dto) {
+            @RequestBody @Valid UpdateProfessorDTO dto) {
         Professor professor = professorService.updateProfessor(id, dto);
         return ResponseEntity.ok(professor);
     }

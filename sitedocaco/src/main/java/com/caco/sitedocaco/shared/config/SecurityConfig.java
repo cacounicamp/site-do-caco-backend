@@ -23,6 +23,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
+import java.io.IOException;
 
 @Configuration
 @EnableWebSecurity
@@ -74,11 +75,13 @@ public class SecurityConfig {
                 )
                 // Negado por uma regra de URL: responde o mesmo 403 em JSON do GlobalExceptionHandler. Sem isto, o
                 // Spring despacharia para /error, que cairia no redirect para o login do Google.
-                .exceptionHandling(exceptions -> exceptions.accessDeniedHandler((request, response, denied) -> {
-                    response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-                    response.setContentType("application/json;charset=UTF-8");
-                    response.getWriter().write("{\"status\":403,\"error\":\"Forbidden\",\"message\":\"Acesso negado: Você não tem permissão.\"}");
-                }))
+                .exceptionHandling(exceptions -> exceptions
+                        .accessDeniedHandler((request, response, denied) -> writeError(response,
+                                HttpServletResponse.SC_FORBIDDEN, "Forbidden", "Acesso negado: Você não tem permissão."))
+                        // Sem token, ou com um vencido: 401. O padrão do oauth2Login seria redirecionar a chamada da API
+                        // para o Google; quem leva a pessoa ao login é o frontend, por /oauth2/authorization/google.
+                        .authenticationEntryPoint((request, response, failure) -> writeError(response,
+                                HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized", "Faça login para continuar.")))
                 // 5. Configuração do Login com Google (OAuth2)
                 .oauth2Login(oauth2 -> oauth2
                         // Serviço que processa o usuário vindo do Google
@@ -98,6 +101,12 @@ public class SecurityConfig {
                 .addFilterAfter(formRequiredFilter, JwtAuthenticationFilter.class);
 
         return http.build();
+    }
+
+    private static void writeError(HttpServletResponse response, int status, String error, String message) throws IOException {
+        response.setStatus(status);
+        response.setContentType("application/json;charset=UTF-8");
+        response.getWriter().write("{\"status\":%d,\"error\":\"%s\",\"message\":\"%s\"}".formatted(status, error, message));
     }
 
     @Bean

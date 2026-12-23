@@ -64,6 +64,26 @@ class ExamTypeIntegrationTest {
     }
 
     @Test
+    void disciplinaComMesmoCodigoEmOutraCaixaNaoSobrescreveAExistente() throws Exception {
+        String before = mvc.perform(get("/admin/exams/subjects/MC102").with(ADMIN)).andReturn().getResponse().getContentAsString();
+
+        mvc.perform(json(post("/admin/exams/subjects"), "{\"subjectCode\":\" mc102 \",\"name\":\"Outra coisa\"}"))
+                .andExpect(status().isBadRequest());
+
+        mvc.perform(get("/admin/exams/subjects/mc102").with(ADMIN)).andExpect(content().json(before));
+    }
+
+    @Test
+    void salvarProfessorieSemMudarONomeNaoAcusaRepeticao() throws Exception {
+        String id = JsonPath.read(mvc.perform(json(post("/admin/professors"), "{\"name\":\"Fulane de Tal\"}"))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), "$.id");
+        mvc.perform(json(post("/admin/professors"), "{\"name\":\"Sicrane\"}")).andExpect(status().isCreated());
+
+        mvc.perform(json(put("/admin/professors/" + id), "{\"name\":\"Fulane de Tal\"}")).andExpect(status().isOk());
+        mvc.perform(json(put("/admin/professors/" + id), "{\"name\":\"Sicrane\"}")).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void adminReordersExamTypes() throws Exception {
         String before = mvc.perform(get("/public/exams/types")).andReturn().getResponse().getContentAsString();
         List<String> ids = JsonPath.read(before, "$[*].id");

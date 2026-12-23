@@ -18,15 +18,17 @@ import com.caco.sitedocaco.features.events.gallery.GalleryFiles;
 import com.caco.sitedocaco.features.events.repository.EventGalleryItemRepository;
 import com.caco.sitedocaco.features.events.repository.EventRepository;
 import com.caco.sitedocaco.features.events.repository.UserEventRepository;
-import com.caco.sitedocaco.shared.storage.FileStorage;
-import com.caco.sitedocaco.shared.storage.UploadRequest;
 import com.caco.sitedocaco.shared.storage.kind.ImageKind;
+import com.caco.sitedocaco.features.stickers.repository.StickerRepository;
+import com.caco.sitedocaco.shared.storage.StoredFiles;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.io.IOException;
 import java.time.LocalDate;
@@ -43,9 +45,11 @@ public class EventService {
     private final EventGalleryItemRepository galleryItemRepository;
     private final UserEventRepository userEventRepository;
     private final UserService userService;
-    private final FileStorage fileStorage;
+    private final StoredFiles files;
     private final LocationService locationService;
     private final GalleryFiles galleryFiles;
+    private final StickerRepository stickerRepository;
+    private final TransactionTemplate transaction;
 
     @Transactional(readOnly = true)
     public Event getEvent(UUID eventId) {
@@ -73,24 +77,7 @@ public class EventService {
     public EventResponseDTO getEventById(UUID eventId, UUID userId) {
         Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new ResourceNotFoundException("Evento não encontrado"));
-
-        // Buscar status do usuário, se autenticado
-        UserEvent.ParticipationStatus userStatus = null;
-        if (userId != null) {
-            Optional<UserEvent> userEvent = userEventRepository.findByUserAndEvent(
-                    userService.getUserById(userId),
-                    event
-            );
-            userStatus = userEvent.map(UserEvent::getStatus).orElse(null);
-        }
-
-        // Buscar galeria
-        List<EventGalleryItem> galleryItems = galleryItemRepository.findApprovedByEventId(eventId);
-        List<EventGalleryItemDTO> gallery = galleryItems.stream()
-                .map(EventGalleryItemDTO::fromEntity)
-                .toList();
-
-        return EventResponseDTO.fromEntity(event, gallery, userStatus);
+        return describe(event, userId);
     }
 
     @Transactional(readOnly = true)
@@ -131,33 +118,26 @@ public class EventService {
         return userEvents.map(userEvent -> EventSummaryDTO.fromEntity(userEvent.getEvent()));
     }
 
-    @Transactional(readOnly = true)
-    public UserEvent getUserEventDetails(UUID eventId, UUID userId) {
-        User user = userService.getUserById(userId);
-        Event event = eventRepository.findById(eventId)
-                .orElseThrow(() -> new ResourceNotFoundException("Evento não encontrado"));
-
-        return userEventRepository.findByUserAndEvent(user, event)
-                .orElseThrow(() -> new ResourceNotFoundException("Participação não encontrada"));
+    // Sem @Transactional: em cliques simultâneos, quem perde a corrida tenta de novo numa transação nova e atualiza a
+    // participação que a outra requisição acabou de gravar.
+    public void saveEventForUser(UUID eventId, UUID userId, UserEvent.ParticipationStatus status) {
+        try {
+            transaction.executeWithoutResult(tx -> saveParticipation(eventId, userId, status));
+        } catch (DataIntegrityViolationException e) {
+            transaction.executeWithoutResult(tx -> saveParticipation(eventId, userId, status));
+        }
     }
 
-    @Transactional
-    public void saveEventForUser(UUID eventId, UUID userId, UserEvent.ParticipationStatus status) {
+    private void saveParticipation(UUID eventId, UUID userId, UserEvent.ParticipationStatus status) {
         User user = userService.getUserById(userId);
-        Event event = eventRepository.findById(eventId)
-                .orElseThrow(() -> new ResourceNotFoundException("Evento não encontrado"));
+        Event event = getEvent(eventId);
 
-        Optional<UserEvent> existing = userEventRepository.findByUserAndEvent(user, event);
-
-        UserEvent userEvent;
-        if (existing.isPresent()) {
-            userEvent = existing.get();
-        } else {
-            userEvent = new UserEvent();
-            userEvent.setUser(user);
-            userEvent.setEvent(event);
-        }
-
+        UserEvent userEvent = userEventRepository.findByUserAndEvent(user, event).orElseGet(() -> {
+            UserEvent created = new UserEvent();
+            created.setUser(user);
+            created.setEvent(event);
+            return created;
+        });
         userEvent.setStatus(status);
         userEventRepository.save(userEvent);
     }
@@ -189,6 +169,7 @@ public class EventService {
     @Transactional
     public Event createEvent(CreateEventDTO dto) throws IOException {
         validateEventDates(dto.startDate(), dto.endDate());
+        requireFreeSlug(dto.slug());
 
         Event event = new Event();
         event.setTitle(dto.title());
@@ -200,7 +181,7 @@ public class EventService {
 
         String coverImageUrl = null;
         if( dto.coverImage() != null)
-            coverImageUrl = fileStorage.store(UploadRequest.of(dto.coverImage(), ImageKind.EVENT_COVER)).url();
+            coverImageUrl = files.store(dto.coverImage(), ImageKind.EVENT_COVER);
 
         event.setCoverImage(coverImageUrl);
         event.setImportance(dto.importance());
@@ -213,22 +194,25 @@ public class EventService {
         Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new ResourceNotFoundException("Evento não encontrado"));
 
-        if (dto.startDate() != null && dto.endDate() != null) {
-            validateEventDates(dto.startDate(), dto.endDate());
-        }
+        // Quando só uma das datas muda, a outra é a que já estava no evento.
+        validateEventDates(dto.startDate() != null ? dto.startDate() : event.getStartDate(),
+                dto.endDate() != null ? dto.endDate() : event.getEndDate());
 
         if (dto.title() != null) event.setTitle(dto.title());
-        if (dto.slug() != null) event.setSlug(dto.slug());
+        if (dto.slug() != null && !dto.slug().equals(event.getSlug())) {
+            requireFreeSlug(dto.slug());
+            event.setSlug(dto.slug());
+        }
         if (dto.description() != null) event.setDescription(dto.description());
         if (dto.startDate() != null) event.setStartDate(dto.startDate());
         if (dto.endDate() != null) event.setEndDate(dto.endDate());
         if (dto.removeLocation() != null && dto.removeLocation()) event.setLocation(null);
         if (dto.locationId() != null) event.setLocation(locationService.getLocation(dto.locationId()));
-        if (dto.removeCoverImage() != null && dto.removeCoverImage()) event.setCoverImage(null);
         if (dto.coverImage() != null) {
-            String coverImageUrl = fileStorage.store(UploadRequest.of(dto.coverImage(), ImageKind.EVENT_COVER)).url();
-            fileStorage.delete(event.getCoverImage()); // Deletes old before setting new.
-            event.setCoverImage(coverImageUrl);
+            event.setCoverImage(files.replace(event.getCoverImage(), dto.coverImage(), ImageKind.EVENT_COVER));
+        } else if (Boolean.TRUE.equals(dto.removeCoverImage())) {
+            files.deletePublicAfterCommit(event.getCoverImage());
+            event.setCoverImage(null);
         }
         if (dto.importance() != null) event.setImportance(dto.importance());
 
@@ -242,7 +226,9 @@ public class EventService {
                 .orElseThrow(() -> new ResourceNotFoundException("Evento não encontrado"));
 
         galleryFiles.forget(galleryItemRepository.findByEventId(eventId));
-        galleryFiles.deletePublicAfterCommit(event.getCoverImage());
+        files.deletePublicAfterCommit(event.getCoverImage());
+        userEventRepository.deleteByEventId(eventId);
+        stickerRepository.detachFromEvent(eventId); // os adesivos continuam com quem os ganhou
         eventRepository.delete(event);
     }
 
@@ -264,7 +250,7 @@ public class EventService {
 
         // Se recebeu multipart, fazer upload da imagem
         if (dto.image() != null) {
-            String uploadedUrl = fileStorage.store(UploadRequest.of(dto.image(), ImageKind.GALLERY_ITEM)).url();
+            String uploadedUrl = files.store(dto.image(), ImageKind.GALLERY_ITEM);
             galleryItem.setMediaUrl(uploadedUrl);
         } else {
             // Se recebeu URL direta
@@ -323,6 +309,12 @@ public class EventService {
 
     // ========== MÉTODOS AUXILIARES ==========
 
+    private void requireFreeSlug(String slug) {
+        if (eventRepository.existsBySlug(slug)) {
+            throw new BusinessRuleException("Já existe um evento com este slug: " + slug);
+        }
+    }
+
     private void validateEventDates(LocalDateTime startDate, LocalDateTime endDate) {
         if (endDate.isBefore(startDate)) {
             throw new BusinessRuleException("A data de término deve ser após a data de início");
@@ -333,8 +325,11 @@ public class EventService {
     public EventResponseDTO getEventBySlug(String slug, UUID userId) {
         Event event = eventRepository.findBySlug(slug)
                 .orElseThrow(() -> new ResourceNotFoundException("Evento não encontrado"));
+        return describe(event, userId);
+    }
 
-        // Buscar status do usuário, se autenticado
+    private EventResponseDTO describe(Event event, UUID userId) {
+        // Participação de quem pediu, se fez login
         UserEvent.ParticipationStatus userStatus = null;
         if (userId != null) {
             Optional<UserEvent> userEvent = userEventRepository.findByUserAndEvent(

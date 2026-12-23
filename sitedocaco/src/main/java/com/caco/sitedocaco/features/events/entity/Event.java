@@ -14,23 +14,11 @@ import java.util.UUID;
 @Table
 @Data
 public class Event {
-    /*
-    1. **`Event`**
-        - `UUID id`
-        - `String title`
-        - `String slug` (único)
-        - `String description` (Markdown)
-        - `LocalDateTime startDate`
-        - `LocalDateTime endDate`
-        - `Location location` (ManyToOne Nullable)
-        - `String coverImage`
-        - `EventImportance importance` (Enum: `MAJOR`, `MINOR`)
-            - *Regra:* `MAJOR` = Tem página própria. `MINOR` = Só modal.
-        - `EventStatus status`: calculado pelas datas, não é coluna (ver getStatus)
-    */
 
     public enum EventImportance {
+        /** Tem página própria. */
         MAJOR,
+        /** Aparece só num modal. */
         MINOR
     }
 
@@ -49,7 +37,7 @@ public class Event {
     @Column(unique = true, nullable = false)
     private String slug;
 
-    @Column(length = Length.LONG32) // longtext no MySQL e text no PostgreSQL; com @Lob virava oid
+    @Column(length = Length.LONG32) // vira text no PostgreSQL; com @Lob virava oid
     private String description;
 
     private LocalDateTime startDate;
@@ -64,7 +52,6 @@ public class Event {
     @Enumerated(EnumType.STRING)
     private EventImportance importance;
 
-    // Adicionar relacionamento com galeria
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("id ASC")
     private List<EventGalleryItem> galleryItems = new ArrayList<>();
@@ -74,14 +61,5 @@ public class Event {
         LocalDateTime now = LocalDateTime.now();
         if (startDate.isAfter(now)) return EventStatus.SCHEDULED;
         return endDate.isAfter(now) ? EventStatus.HAPPENING : EventStatus.ENDED;
-    }
-
-    // Método helper para obter URLs das imagens da galeria
-    public List<String> getGalleryImageUrls() {
-        return galleryItems.stream()
-                .filter(item -> item.getStatus() == EventGalleryItem.Status.APPROVED)
-                .filter(item -> item.getType() == EventGalleryItem.MediaType.IMAGE)
-                .map(EventGalleryItem::getMediaUrl)
-                .toList();
     }
 }

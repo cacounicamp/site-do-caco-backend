@@ -10,15 +10,6 @@ import java.util.UUID;
 @Entity
 @Data
 public class Banner {
-    /*
-    1. **`Banner`**
-        - `UUID id`
-        - `String title`
-        - `String imageUrl`
-        - `String targetLink`
-        - `Integer displayOrder`
-        - `Boolean active`
-    * */
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

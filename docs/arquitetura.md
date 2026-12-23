@@ -20,7 +20,7 @@ shared/                      o que várias funcionalidades usam
   exception/                 exceções de negócio e o tratamento global de erros
   security/ratelimit/        limite de requisições
   storage/                   armazenamento de arquivos (ver armazenamento-de-arquivos.md)
-infrastructure/storage/      as implementações: s3, local e imgBB
+infrastructure/storage/      as implementações: s3 e local
 ```
 
 Funcionalidades maiores têm subpacotes próprios para fluxos complexos (por exemplo `events/gallery`,
@@ -54,6 +54,10 @@ Para obter a conta logada num controller, use `UserService.getCurrentUser()`.
 anônimo, e responde `429`. Use em tudo que grava dados ou aceita envio de arquivos. Os contadores ficam em memória, e o
 backend roda numa instância só.
 
+Rotas públicas precisam de folga (hoje, 300 por minuto em cada uma): muita gente pode navegar pela rede da Unicamp com o
+mesmo IP. O IP vem do proxy (`X-Forwarded-For`, tratado pelo Tomcat); nunca leia esse cabeçalho direto. Nos testes o limite
+fica desligado (`app.rate-limit.enabled`).
+
 ## Erros
 
 O `GlobalExceptionHandler` transforma exceções em respostas JSON no mesmo formato
@@ -64,7 +68,10 @@ O `GlobalExceptionHandler` transforma exceções em respostas JSON no mesmo form
 | `ResourceNotFoundException` | `404` |
 | `BusinessRuleException` | `400`: regra de negócio violada, com mensagem para o usuário |
 | validação (`@Valid`) | `400`, listando campo e mensagem |
+| parâmetro ausente, ou de formato ou ordenação inválidos | `400` |
+| sem login, ou com token vencido, numa rota que exige login | `401` |
 | acesso negado | `403` |
+| conflito no banco (valor único repetido, alteração simultânea) | `409` |
 | arquivo grande demais | `413` |
 | qualquer outra | `500`, com mensagem genérica |
 
@@ -86,11 +93,14 @@ seu DTO: depois de criar uma resposta nova, confira o campo em `/api/v3/api-docs
 
 ## Banco de dados
 
-- As tabelas são criadas e atualizadas pelo Hibernate (`ddl-auto=update`). **Não há Flyway nem Liquibase.**
-- O que o Hibernate não faz sozinho (renomear ou remover tabela ou coluna, converter tipo) precisa de um script SQL
-  rodado à mão, uma vez, com a aplicação parada. Se o seu PR exigir isso, **inclua o SQL na descrição do PR** (com o
-  procedimento) para quem fizer o deploy. Há exemplos de scripts anteriores no histórico:
-  `git log --diff-filter=D --name-only -- sitedocaco/scripts`.
+- Em produção, quem cria e altera as tabelas são as **migrações do Flyway**, em `src/main/resources/db/migration`. Elas
+  rodam sozinhas quando a aplicação sobe. Depois, o Hibernate confere se as entidades batem com o banco
+  (`ddl-auto=validate`); se não baterem, a aplicação não sobe.
+- **Mudou uma entidade? Crie a migração no mesmo PR:** `V<próximo número>__o_que_mudou.sql`, em SQL de PostgreSQL. Nunca
+  edite uma que já foi para `main`: o Flyway recusa arquivos alterados.
+- No perfil `local` (SQLite) as migrações não rodam: o Hibernate cria as tabelas (`ddl-auto=update`). Se uma coluna ou
+  restrição nova não aparecer, apague a pasta `data/`.
+- Crie índice para toda chave estrangeira; o PostgreSQL não faz isso sozinho.
 - Cuidado com palavras reservadas do PostgreSQL em nomes de tabela e coluna. É por isso que a tabela das contas se chama
   `users`.
 - Texto longo: `@Column(columnDefinition = "TEXT")`. Evite `@Lob`, que vira `oid` no PostgreSQL.
@@ -115,12 +125,20 @@ cd sitedocaco && ./mvnw test
   os testes não interferirem uns nos outros. Copie o padrão de um teste existente, como o `ExamTypeIntegrationTest`.
 - Para simular um papel: `user("admin@dac.unicamp.br").roles("ADMIN")`.
 - Limpe o que o teste criar. Os dados de exemplo são compartilhados dentro da classe.
+- O SQLite não impõe chaves estrangeiras nem tamanho de colunas. O que depende disso é testado em
+  `shared/database`, num PostgreSQL. Esses testes só rodam se `TEST_POSTGRES_URL` existir (no CI, sempre). Para rodar na
+  sua máquina:
+
+  ```bash
+  podman run -d --rm --name caco-testes-pg -e POSTGRES_PASSWORD=teste -p 127.0.0.1:55432:5432 postgres:17-alpine
+  TEST_POSTGRES_URL=jdbc:postgresql://127.0.0.1:55432/postgres TEST_POSTGRES_USER=postgres TEST_POSTGRES_PASSWORD=teste ./mvnw test
+  ```
 - Mudou uma entidade ou consulta? O `LocalProfileTest` sobe o ambiente local do zero e falha se o seed quebrar.
 
 ## Criando uma funcionalidade nova
 
 1. Crie o pacote `features/<nome>/` com `controller`, `service`, `repository`, `entity` e `dto`.
-2. Entidade com `@Id @GeneratedValue(strategy = GenerationType.UUID)`, como as existentes.
+2. Entidade com `@Id @GeneratedValue(strategy = GenerationType.UUID)`, como as existentes, e a migração que cria a tabela.
 3. Regras de negócio no `service`, com `@Transactional`; o `controller` só valida e delega.
 4. Rota sob o prefixo certo, com `@PreAuthorize` e, se grava dados, `@RateLimit`.
 5. DTOs em `record`, respeitando as regras do OpenAPI acima.

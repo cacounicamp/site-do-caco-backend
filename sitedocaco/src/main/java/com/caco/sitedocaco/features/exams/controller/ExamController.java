@@ -24,7 +24,8 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/public/exams")
 @RequiredArgsConstructor
-@RateLimit(capacity = 30, refillTokens = 30, refillPeriod = 1)
+// Por IP para quem não fez login: a rede da Unicamp inteira pode aparecer como um IP só.
+@RateLimit(capacity = 300, refillTokens = 300)
 public class ExamController {
 
     private final SubjectService subjectService;

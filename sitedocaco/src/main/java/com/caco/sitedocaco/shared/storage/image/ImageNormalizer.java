@@ -99,7 +99,12 @@ public final class ImageNormalizer {
         }
 
         Header header = readHeader(request.content());
-        if (header == null || header.format().equals("gif")) {
+        if (header == null) {
+            return request;
+        }
+        if (header.format().equals("gif")) {
+            // Antes de decodificar: poucos bytes de GIF podem declarar dimensões que esgotam a memória.
+            kind.checkDimensions(header.width(), header.height());
             return request;
         }
         if ((long) header.width() * header.height() > MAX_PIXELS) {

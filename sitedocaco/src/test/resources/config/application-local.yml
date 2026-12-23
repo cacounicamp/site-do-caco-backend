@@ -1,6 +1,8 @@
 # Somado ao application-local.properties principal. Os testes contam com os dados fixos e sobem rápido.
 # É .yml porque o .gitignore ignora *.properties.
 app:
+  rate-limit:
+    enabled: false # os testes fazem muitas chamadas seguidas; o RateLimitTest liga
   local:
     seed:
       size: minimal

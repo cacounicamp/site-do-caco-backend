@@ -15,15 +15,8 @@ import java.util.UUID;
 @Data
 @Table(name = "users") // "user" é palavra reservada no PostgreSQL
 public class User {
-    /*
-    * 1. **`User`**
-        - `Long id` (PK, Identity)
-        - `String email` (Unique, Not Null)
-        - `String username` (Not Null)
-        - `String avatarUrl`
-        - `Role role` (Enum: `STUDENT`, `ADMIN`, `EDITOR`)
-        - `LocalDateTime createdAt`
-    */
+
+    public static final int MAX_USERNAME = 50;
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -32,7 +25,7 @@ public class User {
     @Column(unique = true, nullable = false)
     private String email;
 
-    @Column(nullable = false, length = 50)
+    @Column(nullable = false, length = MAX_USERNAME)
     private String username;
 
     private @Nullable String avatarUrl;

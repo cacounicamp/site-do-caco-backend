@@ -1,6 +1,7 @@
 package com.caco.sitedocaco.infrastructure.storage.s3;
 
 import com.caco.sitedocaco.shared.storage.AbstractFileStorage;
+import com.caco.sitedocaco.shared.storage.FileType;
 import com.caco.sitedocaco.shared.storage.StorageException;
 import com.caco.sitedocaco.shared.storage.StoredFile;
 import com.caco.sitedocaco.shared.storage.UploadRequest;
@@ -13,7 +14,6 @@ import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
-import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -26,7 +26,6 @@ import java.util.UUID;
 @ConditionalOnProperty(name = "app.storage.provider", havingValue = "s3")
 public class S3FileStorage extends AbstractFileStorage {
 
-    private static final String DEFAULT_CONTENT_TYPE = "application/octet-stream";
     /** Os nomes são UUIDs e nunca são reescritos; navegadores e CDN podem guardar para sempre. */
     static final String CACHE_CONTROL = "public, max-age=31536000, immutable";
 
@@ -41,17 +40,15 @@ public class S3FileStorage extends AbstractFileStorage {
     }
 
     @Override
-    protected StoredFile upload(UploadRequest request) throws StorageException {
+    protected StoredFile upload(UploadRequest request, FileType type) throws StorageException {
 
-        // O nome original não é usado na chave; só a extensão, e apenas se for simples.
-        String key = request.kind().code() + "/" + UUID.randomUUID() + extensionOf(request.originalFilename());
-        String contentType = request.contentType() == null || request.contentType().isBlank()
-                ? DEFAULT_CONTENT_TYPE : request.contentType();
+        // O nome original não é usado na chave; a extensão vem do conteúdo.
+        String key = request.kind().code() + "/" + UUID.randomUUID() + type.extension();
         try {
             s3.putObject(PutObjectRequest.builder()
                             .bucket(bucket)
                             .key(key)
-                            .contentType(contentType)
+                            .contentType(type.contentType())
                             .cacheControl(CACHE_CONTROL)
                             .build(),
                     RequestBody.fromBytes(request.content()));
@@ -83,11 +80,5 @@ public class S3FileStorage extends AbstractFileStorage {
         int end = value.length();
         while (end > 0 && value.charAt(end - 1) == '/') end--;
         return value.substring(0, end);
-    }
-
-    private static String extensionOf(String filename) {
-        if (filename == null) return "";
-        String extension = filename.substring(filename.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
-        return filename.contains(".") && extension.matches("[a-z0-9]{1,5}") ? "." + extension : "";
     }
 }
