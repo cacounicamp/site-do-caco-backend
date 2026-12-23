@@ -21,9 +21,9 @@ import java.util.Set;
  *
  * <p>Rotas isentas (bypass):
  * <ul>
- *   <li>Qualquer rota pública  (/api/public/**)</li>
- *   <li>O próprio endpoint do formulário (/api/user/profile-form) – para que o usuário consiga respondê-lo</li>
- *   <li>Rotas OAuth2 e Swagger</li>
+ *   <li>Qualquer rota pública  (/public/**): quem tem login não pode ver menos do que quem não tem</li>
+ *   <li>O próprio endpoint do formulário (/user/profile-form) – para que o usuário consiga respondê-lo</li>
+ *   <li>Rotas do login</li>
  * </ul>
  */
 @Component
@@ -33,15 +33,13 @@ public class FormRequiredFilter extends OncePerRequestFilter {
     private final UserProfileRepository userProfileRepository;
 
     /**
-     * Prefixos/caminhos exatos que não exigem o formulário preenchido.
+     * Prefixos, sem o /api (context path), que não exigem o formulário preenchido.
      */
     private static final Set<String> BYPASS_PREFIXES = Set.of(
-            //"/api/public/",
-            "/api/user/profile-form",
+            "/public/",
+            "/user/profile-form",
             "/oauth2/",
             "/login/"
-            //"/swagger-ui",
-            //"/v3/api-docs"
     );
 
     @Override
@@ -59,7 +57,7 @@ public class FormRequiredFilter extends OncePerRequestFilter {
             return;
         }
 
-        String path = request.getRequestURI();
+        String path = request.getRequestURI().substring(request.getContextPath().length());
 
         // Pula rotas que não precisam do formulário
         if (shouldBypass(path)) {

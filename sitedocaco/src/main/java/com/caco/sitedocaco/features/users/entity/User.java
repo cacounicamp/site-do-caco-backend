@@ -15,6 +15,8 @@ import java.util.UUID;
 @Data
 @Table(name = "users") // "user" é palavra reservada no PostgreSQL
 public class User {
+
+    public static final int MAX_USERNAME = 50;
     /*
     * 1. **`User`**
         - `Long id` (PK, Identity)
@@ -32,7 +34,7 @@ public class User {
     @Column(unique = true, nullable = false)
     private String email;
 
-    @Column(nullable = false, length = 50)
+    @Column(nullable = false, length = MAX_USERNAME)
     private String username;
 
     private @Nullable String avatarUrl;
