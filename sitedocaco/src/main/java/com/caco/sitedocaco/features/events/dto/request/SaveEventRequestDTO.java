@@ -1,9 +1,9 @@
 package com.caco.sitedocaco.features.events.dto.request;
 
-import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotNull;
 import com.caco.sitedocaco.features.events.entity.UserEvent;
 
 public record SaveEventRequestDTO(
-        @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
+        @NotNull(message = "O status da participação é obrigatório")
         UserEvent.ParticipationStatus status
 ) {}

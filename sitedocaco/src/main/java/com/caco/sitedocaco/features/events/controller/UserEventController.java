@@ -17,6 +17,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/private/user/events")
@@ -31,7 +32,7 @@ public class UserEventController {
     @PostMapping("/{eventId}/save")
     public ResponseEntity<Void> saveEvent(
             @PathVariable UUID eventId,
-            @RequestBody SaveEventRequestDTO dto) {
+            @Valid @RequestBody SaveEventRequestDTO dto) {
         eventService.saveEventForUser(eventId, userService.getCurrentUser().getId(), dto.status());
         return ResponseEntity.ok().build();
     }
