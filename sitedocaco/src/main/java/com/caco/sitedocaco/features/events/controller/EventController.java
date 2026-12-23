@@ -21,7 +21,8 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/public/events")
 @RequiredArgsConstructor
-@RateLimit
+// Por IP para quem não fez login: a rede da Unicamp inteira pode aparecer como um IP só.
+@RateLimit(capacity = 300, refillTokens = 300)
 public class EventController {
 
     private final EventService eventService;

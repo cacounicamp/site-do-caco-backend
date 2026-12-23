@@ -22,7 +22,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/admin/exams")
 @RequiredArgsConstructor
-@RateLimit(capacity = 30, refillTokens = 30)
+@RateLimit(capacity = 120, refillTokens = 120)
 @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
 public class ExamAdminController {
 

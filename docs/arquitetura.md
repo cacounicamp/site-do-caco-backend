@@ -54,6 +54,10 @@ Para obter a conta logada num controller, use `UserService.getCurrentUser()`.
 anônimo, e responde `429`. Use em tudo que grava dados ou aceita envio de arquivos. Os contadores ficam em memória, e o
 backend roda numa instância só.
 
+Rotas públicas precisam de folga (hoje, 300 por minuto em cada uma): muita gente pode navegar pela rede da Unicamp com o
+mesmo IP. O IP vem do proxy (`X-Forwarded-For`, tratado pelo Tomcat); nunca leia esse cabeçalho direto. Nos testes o limite
+fica desligado (`app.rate-limit.enabled`).
+
 ## Erros
 
 O `GlobalExceptionHandler` transforma exceções em respostas JSON no mesmo formato

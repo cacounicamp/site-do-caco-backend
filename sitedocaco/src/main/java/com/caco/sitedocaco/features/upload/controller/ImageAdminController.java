@@ -19,8 +19,7 @@ import java.io.IOException;
 @RequestMapping("/admin/images")
 @RequiredArgsConstructor
 @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
-// Upload de imagem: consome bandwidth real do ImgBB — limite bastante conservador
-@RateLimit(capacity = 10, refillTokens = 10)
+@RateLimit(capacity = 30, refillTokens = 30)
 public class ImageAdminController {
 
     private final FileStorage fileStorage;

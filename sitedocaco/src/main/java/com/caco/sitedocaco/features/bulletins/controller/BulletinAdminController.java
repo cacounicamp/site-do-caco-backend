@@ -25,7 +25,7 @@ import java.util.UUID;
 @RequestMapping("/admin/bulletins")
 @RequiredArgsConstructor
 @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
-@RateLimit(capacity = 30, refillTokens = 30)
+@RateLimit(capacity = 120, refillTokens = 120)
 public class BulletinAdminController {
 
     private final BulletinService bulletinService;

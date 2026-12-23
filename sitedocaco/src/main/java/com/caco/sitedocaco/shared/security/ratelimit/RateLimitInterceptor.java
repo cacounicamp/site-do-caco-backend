@@ -4,7 +4,9 @@ import io.github.bucket4j.Bandwidth;
 import io.github.bucket4j.Bucket;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
@@ -14,6 +16,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Interceptor que aplica rate limiting por endpoint.
@@ -28,7 +31,21 @@ import java.util.concurrent.ConcurrentHashMap;
 public class RateLimitInterceptor implements HandlerInterceptor {
 
     // Mapa global de buckets: chave = "ENDPOINT_KEY:CLIENT_KEY"
-    private final Map<String, Bucket> buckets = new ConcurrentHashMap<>();
+    private final Map<String, LimitedBucket> buckets = new ConcurrentHashMap<>();
+    private final boolean enabled;
+
+    private record LimitedBucket(Bucket bucket, long capacity) {
+    }
+
+    public RateLimitInterceptor(@Value("${app.rate-limit.enabled:true}") boolean enabled) {
+        this.enabled = enabled;
+    }
+
+    /** Um balde cheio equivale a um novo: descartá-los impede que a memória cresça a cada IP que passa pelo site. */
+    @Scheduled(fixedDelay = 5, timeUnit = TimeUnit.MINUTES)
+    public void discardIdleBuckets() {
+        buckets.values().removeIf(limited -> limited.bucket().getAvailableTokens() >= limited.capacity());
+    }
 
     @Override
     public boolean preHandle(
@@ -37,7 +54,7 @@ public class RateLimitInterceptor implements HandlerInterceptor {
             Object handler
     ) throws Exception {
 
-        if (!(handler instanceof HandlerMethod handlerMethod)) {
+        if (!enabled || !(handler instanceof HandlerMethod handlerMethod)) {
             return true;
         }
 
@@ -47,7 +64,7 @@ public class RateLimitInterceptor implements HandlerInterceptor {
         }
 
         String bucketKey = buildBucketKey(request, handlerMethod);
-        Bucket bucket = buckets.computeIfAbsent(bucketKey, k -> buildBucket(rateLimit));
+        Bucket bucket = buckets.computeIfAbsent(bucketKey, k -> new LimitedBucket(buildBucket(rateLimit), rateLimit.capacity())).bucket();
 
         if (bucket.tryConsume(1)) {
             return true;
@@ -60,6 +77,10 @@ public class RateLimitInterceptor implements HandlerInterceptor {
                 "\"message\":\"Muitas requisições. Tente novamente em instantes.\"}"
         );
         return false;
+    }
+
+    int bucketCount() {
+        return buckets.size();
     }
 
     /**
@@ -104,13 +125,11 @@ public class RateLimitInterceptor implements HandlerInterceptor {
     }
 
     /**
-     * Extrai o IP real do cliente, respeitando proxies reversos (X-Forwarded-For).
+     * IP do cliente. Não lê {@code X-Forwarded-For} diretamente: o primeiro valor desse cabeçalho é escrito pelo próprio
+     * cliente, e quem o trocasse a cada requisição escaparia do limite. Com {@code server.forward-headers-strategy=native}
+     * o Tomcat já troca {@code getRemoteAddr()} pelo IP informado pelo proxy confiável.
      */
     private String getClientIp(HttpServletRequest request) {
-        String xff = request.getHeader("X-Forwarded-For");
-        if (xff != null && !xff.isBlank()) {
-            return xff.split(",")[0].trim();
-        }
         return request.getRemoteAddr();
     }
 }

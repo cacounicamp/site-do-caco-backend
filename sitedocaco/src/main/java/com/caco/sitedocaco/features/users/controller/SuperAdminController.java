@@ -20,7 +20,7 @@ import java.util.UUID;
 @RequestMapping("/super-admin/users")
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('SUPER_ADMIN')")
-@RateLimit(capacity = 30, refillTokens = 30)
+@RateLimit(capacity = 120, refillTokens = 120)
 public class SuperAdminController {
 
     private final UserService userService;

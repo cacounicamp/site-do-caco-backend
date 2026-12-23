@@ -14,6 +14,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(rateLimitInterceptor).addPathPatterns("/api/**");
+        // Sem o /api: ele é o context path e já foi removido quando o padrão é avaliado.
+        registry.addInterceptor(rateLimitInterceptor).addPathPatterns("/**");
     }
 }

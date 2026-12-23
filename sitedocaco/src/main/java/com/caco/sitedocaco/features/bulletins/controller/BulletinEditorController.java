@@ -25,7 +25,7 @@ import java.util.UUID;
 @RequestMapping("/editor/bulletins")
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('EDITOR')")
-@RateLimit(capacity = 20, refillTokens = 20)
+@RateLimit(capacity = 120, refillTokens = 120)
 public class BulletinEditorController {
 
     private final BulletinService bulletinService;
