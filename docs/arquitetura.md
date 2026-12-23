@@ -20,7 +20,7 @@ shared/                      o que várias funcionalidades usam
   exception/                 exceções de negócio e o tratamento global de erros
   security/ratelimit/        limite de requisições
   storage/                   armazenamento de arquivos (ver armazenamento-de-arquivos.md)
-infrastructure/storage/      as implementações: s3, local e imgBB
+infrastructure/storage/      as implementações: s3 e local
 ```
 
 Funcionalidades maiores têm subpacotes próprios para fluxos complexos (por exemplo `events/gallery`,

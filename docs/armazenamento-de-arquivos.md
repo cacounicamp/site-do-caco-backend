@@ -11,7 +11,6 @@ controller ou serviço.
 |---|---|---|
 | `local` | padrão no perfil `local` | disco, em `sitedocaco/data/uploads/`, servido em `/api/public/files/**` |
 | `s3` | padrão em produção | o S3 do CACo (Garage); ver [producao.md](producao.md) |
-| `imgbb` | legado | só lê `IMGBB_API_KEY`; não será mantido |
 
 No S3, o arquivo vai para `<tipo>/<uuid>.<extensão>` dentro do bucket, e a URL devolvida ao site é `S3_PUBLIC_URL` seguida
 dessa chave. Arquivos antigos, com URL do imgBB, continuam funcionando, mas a aplicação não os apaga.

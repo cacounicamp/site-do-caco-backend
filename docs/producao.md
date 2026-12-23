@@ -15,13 +15,12 @@ segredos no repositório**, nem no `.env.example`.
 | `JWT_SECRET` | sim | segredo que assina os tokens; use um valor longo e aleatório |
 | `JWT_EXPIRATION` | não | validade do token, em milissegundos (padrão: 7 dias) |
 | `APP_BASE_URL` | recomendada | endereço público da API, **com o `/api`**. Monta as URLs de prévia da moderação; sem ela saem relativas (`/api/...`), o que só funciona com front e API no mesmo domínio |
-| `STORAGE_PROVIDER` | não | `s3` (padrão), `imgbb` ou `local` |
+| `STORAGE_PROVIDER` | não | `s3` (padrão) ou `local` |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET` | não | onde fica o S3 e o bucket público (padrões: `http://garage:3900`, `garage`, `publico`) |
 | `S3_ACCESS_KEY`, `S3_SECRET_KEY` | sim, com `s3` | chaves de acesso; **sem elas a aplicação não sobe** |
 | `S3_PUBLIC_URL` | não | endereço público dos arquivos do bucket (padrão `https://caco.ic.unicamp.br/arquivos`) |
 | `S3_PRIVATE_BUCKET` | não | bucket **sem acesso público**, para o que espera moderação (padrão `uploads`) |
 | `S3_PUBLIC_ENDPOINT` | não | API S3 vista pelo navegador, para o envio direto de vídeos; vazio desliga esse envio |
-| `IMGBB_API_KEY` | só com `imgbb` | legado |
 
 ## Proxy reverso
 
