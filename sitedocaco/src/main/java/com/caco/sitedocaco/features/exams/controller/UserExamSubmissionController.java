@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.io.IOException;
 
 /**
- * Estudantes colaboram com o banco de provas. O envio é anônimo e passa por um admin; por isso a resposta não
+ * Estudantes colaboram com o banco de provas. O envio é anônimo e passa por admins; por isso a resposta não
  * devolve nada que permita acompanhá-lo.
  */
 @RestController

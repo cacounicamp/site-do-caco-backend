@@ -33,7 +33,7 @@ public record ExamReportDTO(
     /**
      * Cada campo vem vazio quando a pessoa não sugeriu mudar aquilo.
      *
-     * @param noProfessor sugere que a prova fique sem professor
+     * @param noProfessor sugere que a prova fique sem professorie
      * @param noYear      sugere que a prova fique sem ano
      */
     public record Proposed(@Nullable Choice subject, @Nullable Choice professor, boolean noProfessor,

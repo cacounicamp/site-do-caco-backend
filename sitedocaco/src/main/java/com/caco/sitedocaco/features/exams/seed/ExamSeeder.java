@@ -156,7 +156,7 @@ class ExamSeeder implements LocalSeeder {
 
     private List<Professor> professors(Random random) {
         List<Professor> list = new ArrayList<>();
-        Set<String> names = new LinkedHashSet<>(List.of("Professor Exemplo"));
+        Set<String> names = new LinkedHashSet<>(List.of("Professorie Exemplo"));
         while (names.size() < Math.max(1, context.amount(SeedItem.PROFESSORS))) {
             names.add(FakeData.fullName(random));
         }

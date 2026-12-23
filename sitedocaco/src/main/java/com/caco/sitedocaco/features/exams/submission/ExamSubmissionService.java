@@ -30,7 +30,7 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.UUID;
 
-/** O lado do estudante. Recebe quem enviou só para contar o limite diário; o envio não guarda essa informação. */
+/** O lado de estudantes. Recebe quem enviou só para contar o limite diário; o envio não guarda essa informação. */
 @Service
 @RequiredArgsConstructor
 public class ExamSubmissionService {
@@ -100,7 +100,7 @@ public class ExamSubmissionService {
 
         String newProfessor = clean(dto.newProfessorName());
         if (dto.professorId() != null && newProfessor != null) {
-            throw new BusinessRuleException("Escolha um professor ou sugira um novo, não os dois.");
+            throw new BusinessRuleException("Escolha um professorie ou sugira um novo, não os dois.");
         }
         if (dto.professorId() != null) submission.setProfessorId(professors.getProfessorById(dto.professorId()).getId());
         submission.setNewProfessorName(newProfessor);

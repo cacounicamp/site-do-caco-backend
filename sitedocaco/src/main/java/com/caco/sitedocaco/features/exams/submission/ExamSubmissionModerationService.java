@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-/** O lado do admin: a fila, a troca do arquivo, a aprovação e a recusa. */
+/** O lado de admins: a fila, a troca do arquivo, a aprovação e a recusa. */
 @Service
 @RequiredArgsConstructor
 public class ExamSubmissionModerationService {
@@ -51,7 +51,7 @@ public class ExamSubmissionModerationService {
         return describe(find(id), choices.catalog());
     }
 
-    /** Para o admin trocar o arquivo por uma versão tarjada ou melhorada. */
+    /** Para admins trocarem o arquivo por uma versão tarjada ou melhorada. */
     @Transactional
     public ExamSubmissionDTO replaceFile(UUID id, List<MultipartFile> uploaded) throws IOException {
         ExamSubmission submission = find(id);
@@ -99,7 +99,7 @@ public class ExamSubmissionModerationService {
 
     private Duplicates duplicates(ExamSubmission s) {
         List<UUID> identical = exams.findByFileHash(s.getFileHash()).stream().map(Exam::getId).toList();
-        // Só faz sentido comparar a descrição quando disciplina e tipo já existem e o professor não é uma sugestão.
+        // Só faz sentido comparar a descrição quando disciplina e tipo já existem e o professorie não é uma sugestão.
         List<UUID> sameDescription = s.getSubjectCode() == null || s.getTypeId() == null || s.getNewProfessorName() != null
                 ? List.of()
                 : exams.findBySubjectSubjectCode(s.getSubjectCode()).stream()

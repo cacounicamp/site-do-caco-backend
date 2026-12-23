@@ -52,7 +52,7 @@ class ExamReportIntegrationTest {
     private static final RequestPostProcessor OTHER = user("editor@dac.unicamp.br").roles("STUDENT");
     private static final RequestPostProcessor ADMIN = user("admin@dac.unicamp.br").roles("ADMIN");
 
-    private static final String LONG_TEXT = "O professor indicado não é o que aplicou esta prova.";
+    private static final String LONG_TEXT = "A pessoa indicada como professorie não é quem aplicou esta prova.";
 
     @TempDir
     static Path dir;
@@ -136,17 +136,17 @@ class ExamReportIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"classification\":{\"subjectCode\":\"" + exam.getSubject().getSubjectCode()
                                 + "\",\"typeId\":\"" + exam.getType().getId() + "\",\"newProfessorName\":\"Maria da Silva\"},"
-                                + "\"response\":\"Obrigado, corrigido!\"}"))
+                                + "\"response\":\"Corrigido, agradecemos o aviso!\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.professor.name").value("Maria da Silva"))
                 .andExpect(jsonPath("$.year").doesNotExist());
         assertThat(professorTotal()).isNotEqualTo(professorsBefore);
 
-        // A correção foi dada por resolvida, a remoção do outro estudante continua aberta.
+        // A correção foi dada por resolvida, a remoção de outra pessoa continua aberta.
         mvc.perform(get("/private/user/exam-reports/mine").with(STUDENT))
                 .andExpect(jsonPath("$[0].id").value(reportId))
                 .andExpect(jsonPath("$[0].status").value("RESOLVED"))
-                .andExpect(jsonPath("$[0].response").value("Obrigado, corrigido!"));
+                .andExpect(jsonPath("$[0].response").value("Corrigido, agradecemos o aviso!"));
         mvc.perform(get("/private/user/exam-reports/mine").with(OTHER)).andExpect(jsonPath("$[0].status").value("OPEN"));
         mvc.perform(get("/admin/exam-reports").with(ADMIN)).andExpect(jsonPath("$.content[0].reports.length()").value(1));
     }
@@ -249,7 +249,7 @@ class ExamReportIntegrationTest {
                 + "\"explanation\":\"" + LONG_TEXT + "\"}";
     }
 
-    /** Uma prova com arquivo de verdade no armazenamento, de MC102, tipo P1, ano 2020, sem professor. */
+    /** Uma prova com arquivo de verdade no armazenamento, de MC102, tipo P1, ano 2020, sem professorie. */
     private Exam newExam(String hash) throws Exception {
         String url = fileStorage.store(new UploadRequest(DocumentKind.EXAM_PDF, pdf(), "prova.pdf", "application/pdf")).url();
         Exam exam = new Exam();

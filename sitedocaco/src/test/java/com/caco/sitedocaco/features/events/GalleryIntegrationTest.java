@@ -54,7 +54,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class GalleryIntegrationTest {
 
-    // Usuários do seed, com perfil preenchido. O segundo estudante reaproveita a conta do editor.
+    // Contas do seed, com perfil preenchido. A segunda conta de estudante reaproveita a conta do editor.
     private static final RequestPostProcessor STUDENT = user("estudante@dac.unicamp.br").roles("STUDENT");
     private static final RequestPostProcessor OTHER = user("editor@dac.unicamp.br").roles("STUDENT");
     private static final RequestPostProcessor ADMIN = user("admin@dac.unicamp.br").roles("ADMIN");

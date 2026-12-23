@@ -17,7 +17,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-/** Monta, para a tela do admin, "o que foi escolhido ou sugerido" de disciplina, professor e tipo, com os parecidos. */
+/** Monta, para a tela de admins, "o que foi escolhido ou sugerido" de disciplina, professorie e tipo, com os parecidos. */
 @Component
 @RequiredArgsConstructor
 public class ExamChoices {

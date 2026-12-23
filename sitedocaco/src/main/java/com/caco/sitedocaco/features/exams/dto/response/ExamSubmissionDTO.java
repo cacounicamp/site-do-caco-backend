@@ -36,7 +36,7 @@ public record ExamSubmissionDTO(
     /**
      * @param identicalPending       outros envios na fila com exatamente o mesmo arquivo
      * @param identicalExamIds       provas publicadas a partir do mesmo arquivo
-     * @param sameDescriptionExamIds provas publicadas com mesma disciplina, tipo, ano e professor
+     * @param sameDescriptionExamIds provas publicadas com mesma disciplina, tipo, ano e professorie
      */
     public record Duplicates(long identicalPending, List<UUID> identicalExamIds, List<UUID> sameDescriptionExamIds) {}
 }

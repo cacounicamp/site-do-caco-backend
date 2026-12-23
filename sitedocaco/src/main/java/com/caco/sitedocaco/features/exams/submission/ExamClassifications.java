@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
 import java.util.UUID;
 
 /**
- * Transforma a decisão final do admin em registros: usa o que existe e cria o que for novo. Deve rodar dentro de
+ * Transforma a decisão final de admins em registros: usa o que existe e cria o que for novo. Deve rodar dentro de
  * uma transação, para que um erro desfaça o que já tiver sido criado.
  */
 @Component
@@ -61,13 +61,13 @@ public class ExamClassifications {
     public @Nullable UUID resolveProfessor(ExamClassificationDTO dto) {
         String name = ExamSubmissionService.clean(dto.newProfessorName());
         if (dto.professorId() != null && name != null) {
-            throw new BusinessRuleException("Informe o professor existente ou o novo, não os dois.");
+            throw new BusinessRuleException("Informe o professorie existente ou o novo, não os dois.");
         }
         if (name == null) {
             return dto.professorId() == null ? null : professorService.getProfessorById(dto.professorId()).getId();
         }
         if (professorRepository.findAll().stream().anyMatch(professor -> SimilarNames.same(professor.getName(), name))) {
-            throw new BusinessRuleException("Já existe um professor com esse nome. Escolha o existente.");
+            throw new BusinessRuleException("Já existe um professorie com esse nome. Escolha o existente.");
         }
         return professorService.createProfessor(new CreateProfessorDTO(name)).getId();
     }

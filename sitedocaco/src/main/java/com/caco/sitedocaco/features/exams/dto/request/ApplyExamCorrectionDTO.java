@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Size;
 import org.jspecify.annotations.Nullable;
 
 /**
- * @param classification os valores finais da prova (o que não for informado, como professor e ano, fica vazio)
+ * @param classification os valores finais da prova (o que não for informado, como professorie e ano, fica vazio)
  * @param response       mostrada a quem denunciou; sem ela vale "Correção aplicada."
  */
 public record ApplyExamCorrectionDTO(

@@ -40,9 +40,17 @@ class LocalProfileTest {
     }
 
     @Autowired MockMvc mvc;
+    @Autowired org.springframework.core.env.Environment environment;
     @Autowired UserRepository users;
     @Autowired BannerRepository banners;
     @Autowired BulletinRepository bulletins;
+
+    /** O perfil local sobrescreve application.properties: um limite menor aqui esconderia problemas de upload até a produção. */
+    @Test
+    void uploadLimitsAreTheSameAsInProduction() {
+        assertThat(environment.getProperty("spring.servlet.multipart.max-request-size")).isEqualTo("60MB");
+        assertThat(environment.getProperty("server.tomcat.max-part-count")).isEqualTo("30");
+    }
 
     @Test
     void startsSeededAndServesPublicPages() throws Exception {

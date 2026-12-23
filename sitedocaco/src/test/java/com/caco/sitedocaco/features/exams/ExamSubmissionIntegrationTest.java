@@ -194,7 +194,7 @@ class ExamSubmissionIntegrationTest {
     }
 
     @Test
-    void soEstudanteLogadoEnviaESoAdminModera() throws Exception {
+    void soEstudanteComLoginEnviaESoAdminModera() throws Exception {
         var anonymous = multipart("/private/user/exam-submissions");
         anonymous.file(new MockMultipartFile("files", "p.pdf", "application/pdf", pdfWithAuthor()));
         int status = mvc.perform(anonymous).andReturn().getResponse().getStatus();

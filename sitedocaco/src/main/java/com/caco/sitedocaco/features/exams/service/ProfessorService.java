@@ -26,7 +26,7 @@ public class ProfessorService {
     @Transactional
     public Professor createProfessor(CreateProfessorDTO dto) {
         if (professorRepository.existsByName(dto.name().trim())) {
-            throw new BusinessRuleException("Já existe um professor com este nome");
+            throw new BusinessRuleException("Já existe um professorie com este nome");
         }
 
         Professor professor = new Professor();
@@ -53,7 +53,7 @@ public class ProfessorService {
     @Transactional(readOnly = true)
     public Professor getProfessorById(UUID id) {
         return professorRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Professor não encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Professorie não encontrado"));
     }
 
     @Transactional
@@ -62,7 +62,7 @@ public class ProfessorService {
 
         if (dto.name() != null && !dto.name().isBlank()) {
             if (professorRepository.existsByName(dto.name().trim())) {
-                throw new BusinessRuleException("Já existe um professor com este nome");
+                throw new BusinessRuleException("Já existe um professorie com este nome");
             }
             professor.setName(dto.name().trim());
         }
