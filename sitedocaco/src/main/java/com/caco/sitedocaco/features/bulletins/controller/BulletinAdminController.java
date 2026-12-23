@@ -56,7 +56,7 @@ public class BulletinAdminController {
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<BulletinDetailDTO> updateBulletin(
             @PathVariable UUID id,
-            @ModelAttribute UpdateBulletinDTO dto) {
+            @ModelAttribute @Valid UpdateBulletinDTO dto) {
         return ResponseEntity.ok(bulletinService.updateBulletin(id, dto, null, true));
     }
 

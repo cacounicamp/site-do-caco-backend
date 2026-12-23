@@ -18,6 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/admin/exam-submissions")
@@ -46,7 +47,7 @@ public class ExamSubmissionAdminController {
 
     @PostMapping("/{id}/approve")
     @ResponseStatus(HttpStatus.CREATED)
-    public Exam approve(@PathVariable UUID id, @RequestBody ExamClassificationDTO dto) {
+    public Exam approve(@PathVariable UUID id, @Valid @RequestBody ExamClassificationDTO dto) {
         return moderation.approve(id, dto);
     }
 

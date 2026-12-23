@@ -46,7 +46,7 @@ public class ProfessorAdminController {
     @PutMapping("/{id}")
     public ResponseEntity<Professor> updateProfessor(
             @PathVariable UUID id,
-            @RequestBody UpdateProfessorDTO dto) {
+            @RequestBody @Valid UpdateProfessorDTO dto) {
         Professor professor = professorService.updateProfessor(id, dto);
         return ResponseEntity.ok(professor);
     }

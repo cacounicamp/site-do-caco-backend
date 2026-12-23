@@ -87,7 +87,7 @@ public class ExamAdminController {
     @PutMapping("/{id}")
     public ResponseEntity<Exam> updateExam(
             @PathVariable UUID id,
-            @RequestBody UpdateExamDTO dto) {
+            @RequestBody @Valid UpdateExamDTO dto) {
 
         Exam updatedExam = examService.updateExam(id, dto);
         return ResponseEntity.ok(updatedExam);
