@@ -12,9 +12,8 @@ import com.caco.sitedocaco.shared.entity.Role;
 import com.caco.sitedocaco.shared.exception.BusinessRuleException;
 import com.caco.sitedocaco.shared.exception.ResourceNotFoundException;
 import com.caco.sitedocaco.features.users.repository.UserRepository;
-import com.caco.sitedocaco.shared.storage.FileStorage;
-import com.caco.sitedocaco.shared.storage.UploadRequest;
 import com.caco.sitedocaco.shared.storage.kind.ImageKind;
+import com.caco.sitedocaco.shared.storage.StoredFiles;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
@@ -23,7 +22,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.UUID;
@@ -33,7 +31,7 @@ import java.util.UUID;
 public class UserService {
 
     private final UserRepository userRepository;
-    private final FileStorage fileStorage;
+    private final StoredFiles files;
 
     @Lazy
     @Autowired
@@ -67,20 +65,11 @@ public class UserService {
         }
 
         if (request.avatar() != null && !request.avatar().isEmpty()) {
-            String newAvatarUrl = uploadAvatarImage(request.avatar());
-            user.setAvatarUrl(newAvatarUrl);
+            user.setAvatarUrl(files.replace(user.getAvatarUrl(), request.avatar(), ImageKind.PROFILE_AVATAR));
         }
 
         User savedUser = userRepository.save(user);
         return UserResponseDTO.fromEntity(savedUser);
-    }
-
-    private String uploadAvatarImage(MultipartFile avatarFile) throws IOException {
-        try {
-            return fileStorage.store(UploadRequest.of(avatarFile, ImageKind.PROFILE_AVATAR)).url();
-        } catch (IOException e) {
-            throw new IOException("Não foi possível fazer upload da imagem do perfil", e);
-        }
     }
 
     @Transactional(readOnly = true)
@@ -88,13 +77,6 @@ public class UserService {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado"));
-    }
-
-    @Transactional
-    public void removeAvatar() {
-        User user = getCurrentUser();
-        user.setAvatarUrl(null);
-        userRepository.save(user);
     }
 
     @Transactional(readOnly = true)

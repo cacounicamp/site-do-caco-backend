@@ -74,5 +74,15 @@ Quem usa isso hoje: [a galeria de eventos](galeria-de-eventos.md) e [as provas e
 ## Apagando arquivos
 
 Apague **depois** de o banco confirmar a mudança, nunca antes: se a transação falhar, o registro continua apontando para
-um arquivo que ainda existe. O padrão está em `GalleryFiles` e em `ExamCleanup` (apagam no `afterCommit`). Se o seu fluxo
-publica um arquivo e a transação pode falhar, desfaça a publicação no *rollback*.
+um arquivo que já não existe. O contrário também vale: um arquivo enviado durante uma transação desfeita ficaria sem dono.
+
+`StoredFiles` (em `shared/storage`) cuida dos dois casos. Num método `@Transactional`:
+
+```java
+banner.setImageUrl(files.store(dto.imageFile(), ImageKind.BANNER)); // apagado se houver rollback
+banner.setImageUrl(files.replace(banner.getImageUrl(), dto.imageFile(), ImageKind.BANNER)); // e o antigo sai no commit
+files.deletePublicAfterCommit(banner.getImageUrl()); // ao excluir o banner
+```
+
+Para arquivos privados há `deletePrivateAfterCommit` e `deletePrivateOnRollback`. URLs de fora do nosso armazenamento
+(YouTube, foto do Google) são ignoradas.

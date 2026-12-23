@@ -19,6 +19,7 @@ import com.caco.sitedocaco.shared.storage.image.ImageNormalizer;
 import com.caco.sitedocaco.shared.storage.kind.ImageKind;
 import com.caco.sitedocaco.shared.storage.staging.PrivateStorage;
 import com.caco.sitedocaco.shared.storage.staging.UploadTarget;
+import com.caco.sitedocaco.shared.storage.StoredFiles;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
@@ -56,7 +57,8 @@ public class GallerySubmissionService {
     private final EventGalleryItemRepository items;
     private final GalleryReportRepository reports;
     private final ObjectProvider<PrivateStorage> privateStorage;
-    private final GalleryFiles files;
+    private final StoredFiles files;
+    private final GalleryFiles galleryFiles;
     private final GalleryPreviews previews;
     private final VideoTranscoder transcoder;
 
@@ -152,7 +154,7 @@ public class GallerySubmissionService {
     @Transactional
     public void withdraw(UUID itemId, User user) {
         EventGalleryItem item = ownItem(itemId, user);
-        files.forget(List.of(item));
+        galleryFiles.forget(List.of(item));
         item.getEvent().getGalleryItems().remove(item);
         items.delete(item);
     }

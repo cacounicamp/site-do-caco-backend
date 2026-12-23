@@ -18,10 +18,9 @@ import com.caco.sitedocaco.features.events.gallery.GalleryFiles;
 import com.caco.sitedocaco.features.events.repository.EventGalleryItemRepository;
 import com.caco.sitedocaco.features.events.repository.EventRepository;
 import com.caco.sitedocaco.features.events.repository.UserEventRepository;
-import com.caco.sitedocaco.shared.storage.FileStorage;
-import com.caco.sitedocaco.shared.storage.UploadRequest;
 import com.caco.sitedocaco.shared.storage.kind.ImageKind;
 import com.caco.sitedocaco.features.stickers.repository.StickerRepository;
+import com.caco.sitedocaco.shared.storage.StoredFiles;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -46,7 +45,7 @@ public class EventService {
     private final EventGalleryItemRepository galleryItemRepository;
     private final UserEventRepository userEventRepository;
     private final UserService userService;
-    private final FileStorage fileStorage;
+    private final StoredFiles files;
     private final LocationService locationService;
     private final GalleryFiles galleryFiles;
     private final StickerRepository stickerRepository;
@@ -192,7 +191,7 @@ public class EventService {
 
         String coverImageUrl = null;
         if( dto.coverImage() != null)
-            coverImageUrl = fileStorage.store(UploadRequest.of(dto.coverImage(), ImageKind.EVENT_COVER)).url();
+            coverImageUrl = files.store(dto.coverImage(), ImageKind.EVENT_COVER);
 
         event.setCoverImage(coverImageUrl);
         event.setImportance(dto.importance());
@@ -219,11 +218,11 @@ public class EventService {
         if (dto.endDate() != null) event.setEndDate(dto.endDate());
         if (dto.removeLocation() != null && dto.removeLocation()) event.setLocation(null);
         if (dto.locationId() != null) event.setLocation(locationService.getLocation(dto.locationId()));
-        if (dto.removeCoverImage() != null && dto.removeCoverImage()) event.setCoverImage(null);
         if (dto.coverImage() != null) {
-            String coverImageUrl = fileStorage.store(UploadRequest.of(dto.coverImage(), ImageKind.EVENT_COVER)).url();
-            fileStorage.delete(event.getCoverImage()); // Deletes old before setting new.
-            event.setCoverImage(coverImageUrl);
+            event.setCoverImage(files.replace(event.getCoverImage(), dto.coverImage(), ImageKind.EVENT_COVER));
+        } else if (Boolean.TRUE.equals(dto.removeCoverImage())) {
+            files.deletePublicAfterCommit(event.getCoverImage());
+            event.setCoverImage(null);
         }
         if (dto.importance() != null) event.setImportance(dto.importance());
 
@@ -237,7 +236,7 @@ public class EventService {
                 .orElseThrow(() -> new ResourceNotFoundException("Evento não encontrado"));
 
         galleryFiles.forget(galleryItemRepository.findByEventId(eventId));
-        galleryFiles.deletePublicAfterCommit(event.getCoverImage());
+        files.deletePublicAfterCommit(event.getCoverImage());
         userEventRepository.deleteByEventId(eventId);
         stickerRepository.detachFromEvent(eventId); // os adesivos continuam com quem os ganhou
         eventRepository.delete(event);
@@ -261,7 +260,7 @@ public class EventService {
 
         // Se recebeu multipart, fazer upload da imagem
         if (dto.image() != null) {
-            String uploadedUrl = fileStorage.store(UploadRequest.of(dto.image(), ImageKind.GALLERY_ITEM)).url();
+            String uploadedUrl = files.store(dto.image(), ImageKind.GALLERY_ITEM);
             galleryItem.setMediaUrl(uploadedUrl);
         } else {
             // Se recebeu URL direta

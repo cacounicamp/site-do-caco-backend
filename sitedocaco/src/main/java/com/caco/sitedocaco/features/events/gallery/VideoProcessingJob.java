@@ -4,6 +4,7 @@ import com.caco.sitedocaco.features.events.entity.EventGalleryItem;
 import com.caco.sitedocaco.features.events.entity.EventGalleryItem.Status;
 import com.caco.sitedocaco.features.events.repository.EventGalleryItemRepository;
 import com.caco.sitedocaco.shared.storage.staging.PrivateStorage;
+import com.caco.sitedocaco.shared.storage.StoredFiles;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Configuration;
@@ -35,15 +36,18 @@ public class VideoProcessingJob {
     private final EventGalleryItemRepository items;
     private final ObjectProvider<PrivateStorage> privateStorage;
     private final VideoTranscoder transcoder;
-    private final GalleryFiles files;
+    private final StoredFiles files;
+    private final GalleryFiles galleryFiles;
     private final TransactionTemplate transaction;
 
     public VideoProcessingJob(EventGalleryItemRepository items, ObjectProvider<PrivateStorage> privateStorage,
-                              VideoTranscoder transcoder, GalleryFiles files, PlatformTransactionManager transactionManager) {
+                              VideoTranscoder transcoder, StoredFiles files, GalleryFiles galleryFiles,
+                              PlatformTransactionManager transactionManager) {
         this.items = items;
         this.privateStorage = privateStorage;
         this.transcoder = transcoder;
         this.files = files;
+        this.galleryFiles = galleryFiles;
         this.transaction = new TransactionTemplate(transactionManager);
     }
 
@@ -99,7 +103,7 @@ public class VideoProcessingJob {
         List<EventGalleryItem> abandoned = items.findByStatusAndCreatedAtBefore(Status.UPLOADING, LocalDateTime.now().minusDays(1));
         if (abandoned.isEmpty()) return;
         transaction.executeWithoutResult(status -> {
-            files.forget(abandoned);
+            galleryFiles.forget(abandoned);
             items.deleteAllByIdInBatch(abandoned.stream().map(EventGalleryItem::getId).toList());
         });
     }

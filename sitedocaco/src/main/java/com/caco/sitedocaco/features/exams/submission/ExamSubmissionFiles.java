@@ -1,18 +1,14 @@
 package com.caco.sitedocaco.features.exams.submission;
 
 import com.caco.sitedocaco.shared.exception.BusinessRuleException;
-import com.caco.sitedocaco.shared.storage.FileStorage;
 import com.caco.sitedocaco.shared.storage.kind.DocumentKind;
 import com.caco.sitedocaco.shared.storage.staging.PrivateStorage;
 import com.caco.sitedocaco.shared.storage.staging.SignedTokens;
+import com.caco.sitedocaco.shared.storage.StoredFiles;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -21,7 +17,6 @@ import java.time.Duration;
 import java.util.UUID;
 
 /** Os PDFs dos envios: privados até a aprovação. */
-@Slf4j
 @Component
 @RequiredArgsConstructor
 class ExamSubmissionFiles {
@@ -30,7 +25,7 @@ class ExamSubmissionFiles {
     private static final String CONTENT_TYPE = "application/pdf";
 
     private final ObjectProvider<PrivateStorage> privateStorage;
-    private final FileStorage fileStorage;
+    private final StoredFiles files;
     private final SignedTokens tokens;
 
     @Value("${app.base-url:}")
@@ -67,35 +62,7 @@ class ExamSubmissionFiles {
     /** Copia para o armazenamento público, desfazendo a cópia se a transação atual não for confirmada. */
     String publish(String key) {
         String url = storage().publish(key, DocumentKind.EXAM_PDF.code() + "/" + UUID.randomUUID() + ".pdf", CONTENT_TYPE);
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override
-            public void afterCompletion(int status) {
-                if (status == STATUS_COMMITTED) return;
-                try {
-                    fileStorage.delete(url);
-                } catch (RuntimeException e) {
-                    log.warn("Não foi possível apagar o arquivo público {}", url, e);
-                }
-            }
-        });
+        files.deletePublicOnRollback(url);
         return url;
-    }
-
-    void deletePrivateAfterCommit(String key) {
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override
-            public void afterCommit() {
-                deletePrivate(key);
-            }
-        });
-    }
-
-    void deletePrivate(@Nullable String key) {
-        if (key == null) return;
-        try {
-            privateStorage.ifAvailable(storage -> storage.delete(key));
-        } catch (RuntimeException e) {
-            log.warn("Não foi possível apagar o arquivo privado {}", key, e);
-        }
     }
 }

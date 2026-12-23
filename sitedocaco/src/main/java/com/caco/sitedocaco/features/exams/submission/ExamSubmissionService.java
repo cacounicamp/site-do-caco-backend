@@ -11,6 +11,7 @@ import com.caco.sitedocaco.features.exams.service.ProfessorService;
 import com.caco.sitedocaco.features.exams.service.SubjectService;
 import com.caco.sitedocaco.shared.exception.BusinessRuleException;
 import com.caco.sitedocaco.shared.storage.staging.PrivateStorage;
+import com.caco.sitedocaco.shared.storage.StoredFiles;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.ObjectProvider;
@@ -44,6 +45,7 @@ public class ExamSubmissionService {
     private final ProfessorService professors;
     private final ExamTypeService types;
     private final ExamSubmissionFiles files;
+    private final StoredFiles storedFiles;
     private final TransactionTemplate transaction;
 
     @Value("${app.exams.submissions.max-per-day:5}")
@@ -71,7 +73,7 @@ public class ExamSubmissionService {
             submission.setFileKey(key);
             submissions.save(submission);
         } catch (RuntimeException | IOException e) {
-            files.deletePrivate(key);
+            storedFiles.deletePrivateNow(key);
             release(quota);
             throw e;
         }
