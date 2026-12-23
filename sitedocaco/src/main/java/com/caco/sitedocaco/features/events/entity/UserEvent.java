@@ -8,7 +8,8 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
-@Table(name = "user_event")
+@Table(name = "user_event", uniqueConstraints =
+        @UniqueConstraint(name = "uk_user_event_user_event", columnNames = {"user_id", "event_id"}))
 @Data
 public class UserEvent {
 

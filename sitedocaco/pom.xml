@@ -163,6 +163,17 @@
 			<version>3.0.5</version>
 		</dependency>
 
+		<!-- Migrações do banco de produção (src/main/resources/db/migration) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-flyway</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.flywaydb</groupId>
+			<artifactId>flyway-database-postgresql</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+
 		<!-- Driver JDBC do PostgreSQL -->
 		<dependency>
 			<groupId>org.postgresql</groupId>
