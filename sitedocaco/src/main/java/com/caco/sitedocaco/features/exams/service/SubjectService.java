@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
@@ -26,12 +27,14 @@ public class SubjectService {
 
     @Transactional
     public Subject createSubject(CreateSubjectDTO dto) {
-        if (subjectRepository.existsBySubjectCode(dto.subjectCode())) {
+        // O código é a chave: salvar um que já existe, com outra caixa, sobrescreveria a disciplina.
+        String code = normalizeCode(dto.subjectCode());
+        if (subjectRepository.existsBySubjectCode(code)) {
             throw new BusinessRuleException("Já existe uma disciplina com este código");
         }
 
         Subject subject = new Subject();
-        subject.setSubjectCode(dto.subjectCode().toUpperCase().trim());
+        subject.setSubjectCode(code);
         subject.setName(dto.name().trim());
 
         return subjectRepository.save(subject);
@@ -61,7 +64,7 @@ public class SubjectService {
 
     @Transactional(readOnly = true)
     public Subject getSubjectByCode(String subjectCode) {
-        return subjectRepository.findBySubjectCode(subjectCode.toUpperCase())
+        return subjectRepository.findBySubjectCode(normalizeCode(subjectCode))
                 .orElseThrow(() -> new ResourceNotFoundException("Disciplina não encontrada"));
     }
 
@@ -71,5 +74,9 @@ public class SubjectService {
         cleanup.afterRemoving(examRepository.findRemovedBySubject(subject.getSubjectCode()));
         examRepository.deleteBySubjectSubjectCode(subject.getSubjectCode());
         subjectRepository.delete(subject);
+    }
+
+    private static String normalizeCode(String code) {
+        return code.strip().toUpperCase(Locale.ROOT);
     }
 }
