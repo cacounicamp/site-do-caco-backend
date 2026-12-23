@@ -2,6 +2,7 @@ package com.caco.sitedocaco.infrastructure.storage.imgBB;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import com.caco.sitedocaco.shared.storage.AbstractFileStorage;
+import com.caco.sitedocaco.shared.storage.FileType;
 import com.caco.sitedocaco.shared.storage.StorageException;
 import com.caco.sitedocaco.shared.storage.StoredFile;
 import com.caco.sitedocaco.shared.storage.UploadRequest;
@@ -17,7 +18,7 @@ public class ImgBBFileStorage extends AbstractFileStorage {
     private ImgBBClient imgBBClient;
 
     @Override
-    protected StoredFile upload(UploadRequest request) throws StorageException {
+    protected StoredFile upload(UploadRequest request, FileType type) throws StorageException {
         String url = imgBBClient.upload(request.content(), request.originalFilename());
 
         return new StoredFile(url, request.kind(), request.sizeBytes());

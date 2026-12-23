@@ -22,7 +22,8 @@ Em todo provider, na mesma ordem (`AbstractFileStorage`):
 
 1. **prepara** o arquivo conforme o tipo (uma imagem grande demais é reduzida);
 2. **valida** (tamanho, formato, dimensões, proporção);
-3. **grava**.
+3. **grava**, com a extensão e o `Content-Type` decididos pelos primeiros bytes (`FileType`). O nome e o tipo informados
+   por quem envia são ignorados: senão, um arquivo aceito como PDF poderia ser servido como HTML no domínio do site.
 
 O que define as regras é um `FileKind`. Ao enviar algo novo, escolha o tipo certo ou crie um.
 

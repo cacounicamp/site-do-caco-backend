@@ -1,6 +1,7 @@
 package com.caco.sitedocaco.infrastructure.storage.local;
 
 import com.caco.sitedocaco.shared.storage.AbstractFileStorage;
+import com.caco.sitedocaco.shared.storage.FileType;
 import com.caco.sitedocaco.shared.storage.StorageException;
 import com.caco.sitedocaco.shared.storage.StoredFile;
 import com.caco.sitedocaco.shared.storage.UploadRequest;
@@ -11,7 +12,6 @@ import org.springframework.stereotype.Service;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Locale;
 import java.util.UUID;
 
 /** Guarda os arquivos em disco. Selecionado por {@code app.storage.provider=local}; são servidos em {@code /public/files/**}. */
@@ -29,10 +29,10 @@ public class LocalFileStorage extends AbstractFileStorage {
     }
 
     @Override
-    protected StoredFile upload(UploadRequest request) throws StorageException {
+    protected StoredFile upload(UploadRequest request, FileType type) throws StorageException {
 
-        // O nome original não é usado no caminho; só a extensão, e apenas se for simples.
-        String name = request.kind().code() + "/" + UUID.randomUUID() + extensionOf(request.originalFilename());
+        // O nome original não é usado no caminho; a extensão vem do conteúdo.
+        String name = request.kind().code() + "/" + UUID.randomUUID() + type.extension();
         try {
             Path target = root.resolve(name);
             Files.createDirectories(target.getParent());
@@ -57,11 +57,5 @@ public class LocalFileStorage extends AbstractFileStorage {
         } catch (IOException e) {
             throw new StorageException("Falha ao remover o arquivo do disco.", e);
         }
-    }
-
-    private static String extensionOf(String filename) {
-        if (filename == null) return "";
-        String extension = filename.substring(filename.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
-        return filename.contains(".") && extension.matches("[a-z0-9]{1,5}") ? "." + extension : "";
     }
 }
