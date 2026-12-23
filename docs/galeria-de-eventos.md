@@ -40,6 +40,9 @@ Enquanto o item está `PENDING`, `mediaUrl` e `thumbnailUrl` são URLs temporár
 O vídeo **não passa pelo backend** na hora do envio: o navegador envia direto ao bucket privado, por uma URL assinada, e
 depois chama `complete`. Envios abandonados (`UPLOADING` há mais de 24 horas) são limpos sozinhos.
 
+Se o armazenamento sair do ar durante a conversão, o vídeo continua em `PROCESSING` e é tentado de novo a cada cinco
+minutos, por até dois dias. Só vira `FAILED` antes disso se o problema for o próprio vídeo.
+
 O processamento usa o `ffmpeg`, que já vem na imagem do `Containerfile`. **Rodando fora dela, instale o `ffmpeg`.**
 Os limites de tamanho e duração estão em `app.gallery.*`.
 
